@@ -22,6 +22,10 @@ jobs:
     timeout-minutes: 9
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The newest main, not the commit the run was queued at: a run that waited behind
+          # another must see the state that run saved, or it would send the same alerts again.
+          ref: main
 
       - name: Read the boards and send alerts
         env:

@@ -1,6 +1,74 @@
 {
- "beat": "2026-12-18",
+ "beat": "2026-12-19",
  "jobs": {
+  "Apple|custom#200698736-1052": {
+   "c": "Apple",
+   "fs": "2026-12-18T18:58:52Z",
+   "k": "full-time",
+   "l": "Hyderabad, India",
+   "ls": "2026-12-19",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-09",
+   "src": "Apple|custom",
+   "st": "skip",
+   "t": "Machine Learning Engineer – Apple Ads",
+   "tags": [
+    "asks 5+ yrs"
+   ],
+   "u": "https://jobs.apple.com/en-in/details/200698736/machine-learning-engineer-apple-ads"
+  },
+  "Apple|custom#200699236-1052": {
+   "c": "Apple",
+   "fs": "2026-12-18T18:58:52Z",
+   "k": "full-time",
+   "l": "Hyderabad, India",
+   "ls": "2026-12-19",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-15",
+   "src": "Apple|custom",
+   "st": "skip",
+   "t": "AI/ML Engineer",
+   "tags": [
+    "asks 4+ yrs"
+   ],
+   "u": "https://jobs.apple.com/en-in/details/200699236/ai-ml-engineer"
+  },
+  "Apple|custom#200699728-0321": {
+   "c": "Apple",
+   "fs": "2026-12-18T18:58:52Z",
+   "k": "full-time",
+   "l": "Bengaluru, India",
+   "ls": "2026-12-19",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-15",
+   "src": "Apple|custom",
+   "st": "skip",
+   "t": "ML System Software Engineer",
+   "tags": [
+    "asks 3+ yrs"
+   ],
+   "u": "https://jobs.apple.com/en-in/details/200699728/ml-system-software-engineer"
+  },
+  "Databricks|greenhouse#8829029002": {
+   "c": "Databricks",
+   "fs": "2026-12-18T18:58:52Z",
+   "k": "full-time",
+   "l": "Bengaluru, India",
+   "ls": "2026-12-19",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-09-30",
+   "src": "Databricks|greenhouse",
+   "st": "skip",
+   "t": "Software Engineer (Infrastructure)",
+   "tags": [
+    "asks 3+ yrs"
+   ],
+   "u": "https://databricks.com/company/careers/open-positions/job?gh_jid=8829029002"
+  },
   "Google|custom#124929802489471686": {
    "c": "Google",
    "cl": "2026-12-18",
@@ -21,7 +89,7 @@
    "fs": "2026-12-18T16:23:10Z",
    "k": "full-time",
    "l": "Hyderabad, Telangana, India",
-   "ls": "2026-12-18",
+   "ls": "2026-12-19",
    "lv": "entry",
    "open": true,
    "p": "2026-12-11",
@@ -47,11 +115,109 @@
    "st": "baseline",
    "t": "Cloud Web Application Engineer",
    "u": "https://www.google.com/about/careers/applications/jobs/results/94433747981476550"
+  },
+  "Stripe|greenhouse#7543868": {
+   "c": "Stripe",
+   "fs": "2026-12-18T18:58:52Z",
+   "k": "full-time",
+   "l": "Bengaluru, India",
+   "ls": "2026-12-19",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-01-27",
+   "src": "Stripe|greenhouse",
+   "st": "skip",
+   "t": "Software Engineer, Financial Business Insights",
+   "tags": [
+    "asks 8+ yrs"
+   ],
+   "u": "https://stripe.com/jobs/search?gh_jid=7543868"
+  },
+  "Stripe|greenhouse#7618977": {
+   "c": "Stripe",
+   "fs": "2026-12-18T18:58:52Z",
+   "k": "full-time",
+   "l": "Bangalore",
+   "ls": "2026-12-19",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-03-03",
+   "src": "Stripe|greenhouse",
+   "st": "skip",
+   "t": "Software Engineer, Core Technology",
+   "tags": [
+    "asks 7+ yrs"
+   ],
+   "u": "https://stripe.com/jobs/search?gh_jid=7618977"
+  },
+  "Stripe|greenhouse#8130876": {
+   "c": "Stripe",
+   "fs": "2026-12-18T18:58:52Z",
+   "k": "full-time",
+   "l": "Bangalore",
+   "ls": "2026-12-19",
+   "lv": "entry",
+   "open": true,
+   "p": "2026-10-28",
+   "src": "Stripe|greenhouse",
+   "st": "sent",
+   "t": "Software Engineer, New Grad",
+   "tags": [],
+   "u": "https://stripe.com/jobs/search?gh_jid=8130876"
+  },
+  "Stripe|greenhouse#8185012": {
+   "c": "Stripe",
+   "fs": "2026-12-18T18:58:52Z",
+   "k": "full-time",
+   "l": "Bengaluru",
+   "ls": "2026-12-19",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-10-20",
+   "src": "Stripe|greenhouse",
+   "st": "skip",
+   "t": "Software Engineer, Payin",
+   "tags": [
+    "asks 8+ yrs"
+   ],
+   "u": "https://stripe.com/jobs/search?gh_jid=8185012"
+  },
+  "Stripe|greenhouse#8209970": {
+   "c": "Stripe",
+   "fs": "2026-12-18T18:58:52Z",
+   "k": "full-time",
+   "l": "Bangalore",
+   "ls": "2026-12-19",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-09-21",
+   "src": "Stripe|greenhouse",
+   "st": "skip",
+   "t": "Software Engineer, Stripe Data Pipeline",
+   "tags": [
+    "asks 7+ yrs"
+   ],
+   "u": "https://stripe.com/jobs/search?gh_jid=8209970"
   }
  },
  "sources": {
+  "Adobe|workday": {
+   "init": "2026-12-18T18:58:52Z"
+  },
+  "Apple|custom": {
+   "init": "2026-12-18T18:58:52Z"
+  },
+  "Atlassian|atlassian": {
+   "init": "2026-12-18T18:58:52Z"
+  },
+  "Databricks|greenhouse": {
+   "init": "2026-12-18T18:58:52Z"
+  },
   "Google|custom": {
    "init": "2026-12-18T11:05:23Z"
+  },
+  "Stripe|greenhouse": {
+   "init": "2026-12-18T18:58:52Z"
   },
   "Unstop|channel": {
    "init": "2026-12-18T11:05:23Z"

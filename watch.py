@@ -130,6 +130,7 @@ def main():
     now = datetime.now(timezone.utc)
     today = now.astimezone(IST).strftime("%Y-%m-%d")
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    live = telegram.configured() and not args.dry_run   # really sending to Telegram
 
     if args.only:
         srcs = [s for s in srcs if args.only.lower() in s["company"].lower()]
@@ -169,7 +170,7 @@ def main():
                 info["fail_since"] = stamp
             info["err"] = err
             since = datetime.strptime(info["fail_since"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-            if now - since >= FAIL_ALERT_AFTER and not info.get("fail_alerted") and not s.get("quiet"):
+            if now - since >= FAIL_ALERT_AFTER and not info.get("fail_alerted") and not s.get("quiet") and (live or args.dry_run):
                 info["fail_alerted"] = True
                 health_notes.append(f"⚠️ Can't read <b>{html.escape(s['company'])}</b> ({s['type']}) for over an hour: {html.escape(err)}")
             continue
@@ -232,27 +233,32 @@ def main():
     # --- send: this run's matches plus any earlier sends that failed
     pending = [(jid, rec) for jid, rec in st_jobs.items() if rec.get("st") == "pending"]
     pending.sort(key=lambda x: (x[1]["fs"], x[1]["c"], x[1]["t"]))
-    send = (lambda text, silent=False: print("\n--- alert ---\n" + text)) if (args.dry_run or not telegram.configured()) else telegram.send
-    if not telegram.configured() and not args.dry_run:
-        print("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set: printing alerts instead of sending.")
+    send = telegram.send if live else (lambda text, silent=False: print("\n--- alert ---\n" + text))
+    # Without Telegram set up, alerts are printed and stay pending, so they go out once it is.
+    # A dry run marks them sent in its own throwaway state file.
+    mark_sent = live or args.dry_run
+    if not live and not args.dry_run:
+        print("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set: printing alerts; they stay unsent until Telegram is set up.")
 
     try:
         if len(pending) <= INDIVIDUAL_MAX:
             for jid, rec in pending:
                 send(fmt_job(rec))
-                rec["st"] = "sent"
+                if mark_sent:
+                    rec["st"] = "sent"
         else:
             head = f"🆕 <b>{len(pending)} new fresher SDE roles in India</b>"
             for i, msg in enumerate(telegram.chunks([head] + [fmt_job(rec) for _, rec in pending])):
                 send(msg, silent=i > 0)
             for jid, rec in pending:
-                rec["st"] = "sent"
+                if mark_sent:
+                    rec["st"] = "sent"
     except Exception as e:  # unsent jobs stay pending and go out next run
         print(f"Telegram send failed: {type(e).__name__}: {e}")
 
     # --- daily heartbeat after 09:00 IST
     ist_now = now.astimezone(IST)
-    if state.get("beat") != today and ist_now.hour >= 9 and not args.dry_run:
+    if state.get("beat") != today and ist_now.hour >= 9 and live:
         day_ago = (now - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
         recent = sum(1 for r in st_jobs.values() if r.get("st") == "sent" and r["fs"] >= day_ago)
         failing = sorted(k.split("|")[0] for k, v in st_sources.items() if v.get("fail_since"))

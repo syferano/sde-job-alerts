@@ -1,11 +1,42 @@
 # Open fresher SDE roles in India
 
-Updated 18 Dec 2026, 16:36 IST: 160 roles at 46 companies. "First seen" is when the watcher first found the posting; roles present when a board was first added show that date.
+Updated 18 Dec 2026, 16:52 IST: 191 roles at 54 companies. "First seen" is when the watcher first found the posting; roles present when a board was first added show that date.
 
 | First seen | Company | Role | Location | Type |
 |---|---|---|---|---|
-| 2026-12-18 | WEX | [Software Development Engineer](https://wexinc.wd5.myworkdayjobs.com/en-US/WEXInc/job/India---Bangalore/Software-Development-Engineer_R23218) | India - Bangalore | Level not stated |
+| 2026-12-18 | Workday | [Machine Learning Engineer](https://workday.wd5.myworkdayjobs.com/en-US/Workday/job/INDPune/Machine-Learning-Engineer_JR-0111307-1) | IND.Pune | Level not stated |
+| 2026-12-18 | Visa | [Data Engineer (06 months - 24 months experience in Java / Python / Go, Kafka, Flink, Hadoop)](https://visa.wd5.myworkdayjobs.com/en-US/Visa/job/IN---Bengaluru-India/Data-Engineer--06-months---24-months-experience-in-Java---Python---Go--Kafka--Flink--Hadoop-_REF090671W) | IN - Bengaluru, India | Level not stated |
+| 2026-12-18 | Sprinklr | [IT AI and Automation Engineer](https://sprinklr.wd1.myworkdayjobs.com/en-US/careers/job/India---Haryana---Gurgaon/Senior-Helpdesk-Analyst_112834-JOB-1) | India - Haryana - Gurgaon | Level not stated |
+| 2026-12-18 | Sandisk | [Firmware Verification Engineer](https://avature.sandisk.com/Careers/JobDetail/Firmware-Verification-Engineer/16214) | bengaluru, Karnataka, India | Level not stated |
+| 2026-12-18 | Samsung R&D | [Storage Firmware Engineer (Samsung Memory)](https://sec.wd3.myworkdayjobs.com/en-US/Samsung_Careers/job/SSIR-Goldstone-Bangalore-India/Software---Embedded--Firmware-Storage-----Memory-Team_R55619-2) | SSIR, Goldstone, Bangalore, India | Level not stated |
+| 2026-12-18 | Samsung R&D | [Firmware Development](https://sec.wd3.myworkdayjobs.com/en-US/Samsung_Careers/job/SSIR-Goldstone-Bangalore-India/Firmware-Development_R116887) | SSIR, Goldstone, Bangalore, India | Level not stated |
+| 2026-12-18 | Plutus Research | [Infrastructure Developer](https://plutusresearch.com/careers/) | Bangalore, India | Level not stated |
+| 2026-12-18 | Plutus Research | [Trading Systems Developer](https://plutusresearch.com/careers/) | Bangalore, India | Level not stated |
+| 2026-12-18 | Nvidia | [System Software Engineer - GPU Profiling Engineer](https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/India-Pune/System-Software-Engineer---GPU-Profiling-Engineer_JR2031871) | 2 Locations | Level not stated |
+| 2026-12-18 | Nvidia | [System Software Engineer - GPU Profiling](https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/India-Pune/System-Software-Engineer---GPU-Profiling_JR2020625) | 2 Locations | Level not stated |
+| 2026-12-18 | Nvidia | [Software Test Developer - Robotics](https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/India-Pune/Software-Test-Developer---Robotics_JR2030860) | India, Pune | Level not stated |
+| 2026-12-18 | Nvidia | [Software Verification Engineer](https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/India-Bengaluru/Software-Verification-Engineer_JR2031146) | India, Bengaluru | Level not stated |
+| 2026-12-18 | Cisco | [DevOps Infrastructure Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/DevOps-Infrastructure-Engineer_2033530-1) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2026385) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2030976) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2030983) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2031093-1) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2032995-1) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Cloud Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Cloud-Engineer_2034686) | 2 Locations | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2031495) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer - LLMs, MCPs, APIs, orchestration, telemetry and distributed systems](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer---LLMs--MCPs--APIs--orchestration--telemetry-and-distributed-systems_2031494) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2027270-1) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Security Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Security-Engineer_2026767-1) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2031813-1) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer - Intersight Software and Product Security](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer---Intersight-Software-and-Product-Security_2027719-1) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2031357) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2031359) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Software Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer_2031998-1) | Bangalore, India | Level not stated |
+| 2026-12-18 | Cisco | [Cloud Engineer](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Cloud-Engineer_2029894-1) | Bangalore, India | Level not stated |
+| 2026-12-18 | BlackRock | [Associate, Front-end Developer](https://blackrock.wd1.myworkdayjobs.com/en-US/BlackRock_Professional/job/Mumbai-India/Associate--Full-Stack-Engineer_R260054) | Mumbai, India | Level not stated |
+| 2026-12-18 | BlackRock | [Python Developer & Enterprise Reporting (Snowflake/Power BI/SQL), BlackRock Global Markets, Associate](https://blackrock.wd1.myworkdayjobs.com/en-US/BlackRock_Professional/job/Gurugram-India/Python-Developer--Securities-Lending---BlackRock-Global-Markets--Associate_R267053) | Gurugram, India | Level not stated |
 | 2026-12-18 | WEX | [Software Development Engineer 1](https://wexinc.wd5.myworkdayjobs.com/en-US/WEXInc/job/India---Bangalore-Office/Software-Development-Engineer-1_R22750) | India - Bangalore Office | Entry-level |
+| 2026-12-18 | WEX | [Software Development Engineer](https://wexinc.wd5.myworkdayjobs.com/en-US/WEXInc/job/India---Bangalore/Software-Development-Engineer_R23218) | India - Bangalore | Level not stated |
 | 2026-12-18 | Mastercard | [Software Engineer (Database Developer)](https://mastercard.wd1.myworkdayjobs.com/en-US/CorporateCareers/job/Pune-India/Software-Engineer--Database-Developer-_R-294983) | Pune, India | Level not stated |
 | 2026-12-18 | Adobe | [Full Stack Engineer](https://adobe.wd5.myworkdayjobs.com/en-US/external_experienced/job/Bangalore/Full-Stack-Engineer_R174197) | Bangalore | Level not stated |
 | 2026-12-18 | slice | [Engineer 1 - Product Security](https://careers.kula.ai/slice/51860) | Bengaluru, Karnataka, India | Entry-level |

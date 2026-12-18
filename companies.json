@@ -151,7 +151,7 @@
     {"company": "Rippling", "type": "rippling", "token": "rippling"},
     {"company": "Intuit", "type": "radancy", "host": "jobs.intuit.com", "keywords": "India", "per_page": 100},
     {"company": "Optum (UnitedHealth Group)", "type": "radancy", "host": "careers.unitedhealthgroup.com", "keywords": "India", "per_page": 100},
-    {"company": "Wayfair", "type": "custom", "fn": "wayfair", "india_only": true, "every": 10},
+    {"company": "Wayfair", "type": "custom", "fn": "wayfair", "india_only": true, "every": 15, "quiet": true},
 
     {"company": "Razorpay", "type": "greenhouse", "token": "razorpaysoftwareprivatelimited"},
     {"company": "PhonePe", "type": "smartrecruiters", "token": "PHONEPELIMITED", "country": "in", "india_only": true},

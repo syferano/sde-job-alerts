@@ -20,10 +20,21 @@ import urllib.request
 
 
 def tg(token, method, **params):
+    """Call the Bot API. Retries when the connection drops (a flaky network), but not when
+    Telegram answers with an error such as a wrong token."""
     req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}",
                                  data=json.dumps(params).encode(), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return json.loads(r.read())["result"]
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return json.loads(r.read())["result"]
+        except urllib.error.HTTPError:
+            raise
+        except OSError as e:  # URLError, timeouts, resets
+            if attempt == 5:
+                raise
+            print(f"  Couldn't reach Telegram ({getattr(e, 'reason', e)}); trying again in 5 s...")
+            time.sleep(5)
 
 
 def main():
@@ -48,10 +59,16 @@ def main():
     chat, offset = None, None
     deadline = time.time() + 300
     while time.time() < deadline and chat is None:
-        params = {"timeout": 25, "allowed_updates": ["message"]}
+        params = {"timeout": 20, "allowed_updates": ["message"]}
         if offset is not None:
             params["offset"] = offset
-        for u in tg(token, "getUpdates", **params):
+        try:
+            updates = tg(token, "getUpdates", **params)
+        except urllib.error.HTTPError:
+            raise
+        except OSError:
+            continue  # still offline after the retries: keep waiting until the deadline
+        for u in updates:
             offset = u["update_id"] + 1
             msg = u.get("message") or {}
             if msg.get("chat", {}).get("type") == "private":

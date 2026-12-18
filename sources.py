@@ -14,13 +14,16 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from http.cookiejar import CookieJar
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/131.0 Safari/537.36")
 TIMEOUT = 30
 
 
-def http(url, body=None, headers=None, raw=False, method=None, retries=1):
+def http(url, body=None, headers=None, raw=False, method=None, retries=1, opener=None):
+    """GET, or POST when there's a body; returns parsed JSON, or text with raw=True. Retries
+    429s and server errors. opener: e.g. one with a cookie jar, for sites that set cookies."""
     h = {"User-Agent": UA, "Accept": "application/json, text/html;q=0.9, */*;q=0.8", "Accept-Language": "en-US,en;q=0.9"}
     h.update(headers or {})
     data = None
@@ -28,9 +31,10 @@ def http(url, body=None, headers=None, raw=False, method=None, retries=1):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
         h.setdefault("Content-Type", "application/json")
     req = urllib.request.Request(url, data=data, headers=h, method=method or ("POST" if data is not None else "GET"))
+    open_ = opener.open if opener else urllib.request.urlopen
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            with open_(req, timeout=TIMEOUT) as r:
                 b = r.read()
                 return b.decode("utf-8", "replace") if raw else json.loads(b)
         except urllib.error.HTTPError as e:
@@ -180,16 +184,21 @@ def workday(s):
     facet: [parameter, [value ids]], or "auto" to look the India values up on each read."""
     base = f"https://{s['tenant']}.{s['wd']}.myworkdayjobs.com"
     api = f"{base}/wday/cxs/{s['tenant']}/{s['site']}"
+    # Workday sits behind Cloudflare, which answers some requests from cloud servers with 429.
+    # Asking like the site's own page does (JSON, Origin, Referer) and keeping the cookie the
+    # 429 sets gets nearly every retry through (tested from GitHub's runners, Dec 2026).
+    session = {"opener": urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar())), "retries": 3,
+               "headers": {"Accept": "application/json", "Origin": base, "Referer": f"{base}/en-US/{s['site']}"}}
     if s.get("facet") == "auto":
-        facets = workday_india_facet(http(api + "/jobs", {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""}).get("facets"))
+        facets = workday_india_facet(http(api + "/jobs", {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""}, **session).get("facets"))
     else:
         facets = {s["facet"][0]: s["facet"][1]} if s.get("facet") else {}
     pages = s.get("pages", 2)
     found, total = {}, 0
     for q in s.get("queries", [""]):
         for page in range(pages):
-            time.sleep(1)  # Workday refuses bursts (HTTP 429) for minutes, especially from cloud servers
-            j = http(api + "/jobs", {"appliedFacets": facets, "limit": 20, "offset": page * 20, "searchText": q}, retries=2)
+            time.sleep(1)
+            j = http(api + "/jobs", {"appliedFacets": facets, "limit": 20, "offset": page * 20, "searchText": q}, **session)
             total = max(total, j.get("total") or 0)
             posts = j.get("jobPostings") or []
             for x in posts:
@@ -399,7 +408,7 @@ def describe(s, job):
         if kind == "greenhouse":
             return http(f"https://boards-api.greenhouse.io/v1/boards/{s['token']}/jobs/{job['id']}").get("content", "")
         if kind == "workday" and job.get("detail"):
-            return (http(job["detail"]).get("jobPostingInfo") or {}).get("jobDescription", "")
+            return (http(job["detail"], headers={"Accept": "application/json"}, retries=2).get("jobPostingInfo") or {}).get("jobDescription", "")
         if kind == "smartrecruiters":
             d = http(f"https://api.smartrecruiters.com/v1/companies/{s['token']}/postings/{job['id']}")
             return " ".join((sec or {}).get("text", "") for sec in ((d.get("jobAd") or {}).get("sections") or {}).values())

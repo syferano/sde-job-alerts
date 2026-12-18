@@ -188,7 +188,8 @@ def workday(s):
     found, total = {}, 0
     for q in s.get("queries", [""]):
         for page in range(pages):
-            j = http(api + "/jobs", {"appliedFacets": facets, "limit": 20, "offset": page * 20, "searchText": q})
+            time.sleep(1)  # Workday refuses bursts (HTTP 429) for minutes, especially from cloud servers
+            j = http(api + "/jobs", {"appliedFacets": facets, "limit": 20, "offset": page * 20, "searchText": q}, retries=2)
             total = max(total, j.get("total") or 0)
             posts = j.get("jobPostings") or []
             for x in posts:

@@ -1,6 +1,6 @@
 # SDE job alerts
 
-**Now watching Google only (since 18 Dec 2026).** Every 5 minutes it reads Google's careers site for India, plus Unstop and HackerEarth for Google hiring challenges. When a new Google software engineering role that a 2027 graduate can apply to appears, it sends a Telegram message with the link. Telegram gets nothing else, apart from a warning if Google's site can't be read for an hour. See [Focus](#focus) for the rules and how to go back to all 95 companies.
+**Now watching six companies: Google (since 18 Dec 2026), plus Apple, Adobe, Atlassian, Stripe and Databricks (since 19 Dec 2026).** Every 5 minutes it reads their careers sites for India, plus Unstop and HackerEarth for their hiring challenges. When a new software engineering role that a 2027 graduate can apply to appears, it sends a Telegram message with the link. Telegram gets nothing else, apart from a warning if a site can't be read for an hour. See [Focus](#focus) for the rules and how to go back to all 95 companies.
 
 It runs on GitHub Actions, so nothing needs to stay on at home. The roles open right now are listed in [OPEN_JOBS.md](OPEN_JOBS.md).
 
@@ -86,15 +86,25 @@ For faster checks, run the watcher on any always-on machine. Use a loop such as 
 
 ## Focus
 
-The `focus` block at the top of companies.json narrows the watcher. It now holds Google:
+The `focus` block at the top of companies.json narrows the watcher. It now holds Google, Apple, Adobe, Atlassian, Stripe and Databricks:
 
-- **Sources read:** only those named in `sources`: Google's careers site, Unstop and HackerEarth. The two channels look only for Google. LinkedIn is left out: every Google job is on Google's own site, and LinkedIn's copies carry no level or qualifications, so senior roles would slip through.
-- **Google's site:** read through its Early level, the level new graduates are hired at, in India, every page each run. Each job's minimum qualifications are read too.
-- **Title:** must match `titles`: Software Engineer, software developer, SWE/SDE, Site Reliability Engineer, Applications Engineer, ML engineer, or University Graduate/new grad. That leaves out Data Engineer, Web Solutions Engineer, data-center roles and the like. Senior titles, including "Software Engineer II", stay out as before. Hiring challenges don't need a matching title.
-- **Experience:** with `max_years: 0`, a role whose minimum qualifications ask for any years of experience is dropped. The exception is a title that names it a University Graduate or new-grad role. Raise `max_years` to 1 to also get roles asking for a year.
+- **Sources read:** only those named in `sources`: the six companies' own careers sites, Unstop and HackerEarth. The two channels look only for these six. LinkedIn is left out: all six post on their own sites, and LinkedIn's copies carry no level or qualifications, so senior roles would slip through.
+- **How each site is read:**
+
+  | Company | Site | Requirements read from |
+  |---|---|---|
+  | Google | careers site, Early level, India, every page | minimum qualifications |
+  | Apple | jobs.apple.com, India, newest 40 | minimum qualifications (details API) |
+  | Adobe | Workday `external_experienced`, India, all pages (about 55 jobs) | job description. Adobe's `external_university` site is switched off (it redirects to Workday's outage page) |
+  | Atlassian | the all-jobs page (worldwide; India by location) | the job's own page |
+  | Stripe, Databricks | Greenhouse, all jobs (worldwide; India by location) | job description |
+
+- **Title:** must match `titles`: Software Engineer, software developer, Software Development Engineer, SWE/SDE, Member of Technical Staff (MTS/AMTS), Site Reliability Engineer, Applications Engineer, ML engineer, or University Graduate/new grad. That leaves out Data Engineer, Web Solutions Engineer, data-center roles and the like. Senior titles, including "Software Engineer II", stay out as before. Hiring challenges don't need a matching title.
+- **Experience:** with `max_years: 0`, a role whose requirements ask for any years of experience is dropped. The exception is a title that names it a University Graduate, new-grad or 2027 Graduate role. Raise `max_years` to 1 to also get roles asking for a year. A description that can't be fetched lets the role through, so nothing is lost to a network error.
 - **Graduating year:** titles naming another year (2025, 2026, 2028) are dropped, as before.
+- **First read:** with `send_first_read: true`, a board newly added to the focus sends the matching roles it already has open (after the experience check), instead of recording them silently.
 
-On 18 Dec 2026 Google had 28 Early-level openings in India. One was a software role, Software Engineer, Security/Privacy, and it asks for 1 year of experience, so nothing matched.
+On 18 Dec 2026 Google had 28 Early-level openings in India. One was a software role, Software Engineer, Security/Privacy, and it asks for 1 year of experience, so nothing matched. On 19 Dec 2026 the five new companies had 9 India roles with matching titles. Eight ask for 3 to 8 years and were dropped. One was sent: Stripe's Software Engineer, New Grad (Bangalore).
 
 **Go back to all companies:** delete the `focus` block. Boards outside the focus lose their saved state while it's on, so their first read afterwards is a silent baseline, not a flood of old roles.
 

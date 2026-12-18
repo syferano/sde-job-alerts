@@ -57,13 +57,21 @@ def apple():
             locs = [", ".join(x for x in (l.get("city") or l.get("name"), l.get("countryName")) if x) for l in r.get("locations") or []]
             out[jid] = {"id": jid, "title": r.get("postingTitle", ""), "location": "; ".join(locs) or "India",
                         "url": f"https://jobs.apple.com/en-in/details/{r.get('positionId') or jid}/{r.get('transformedPostingTitle') or ''}",
-                        "posted": (r.get("postDateInGMT") or "")[:10]}
+                        "posted": (r.get("postDateInGMT") or "")[:10],
+                        "detail": f"https://jobs.apple.com/api/v1/jobDetails/{r.get('positionId') or jid}"}
         if len(rows) < 20:
             break
         time.sleep(1)
     if not out:
         raise ValueError("no India postings (filter format changed?)")
     return done(list(out.values()), partial=True)
+
+
+def apple_describe(job):
+    """One Apple job's minimum qualifications, where the years asked are stated (the details API
+    needs no token; checked 19 Dec 2026). Read only for new matches."""
+    r = http(job["detail"], headers={"Accept": "application/json"}).get("res") or {}
+    return r.get("minimumQualifications") or " ".join(r.get(k) or "" for k in ("description", "preferredQualifications"))
 
 
 def _af_blocks(text):

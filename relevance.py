@@ -95,7 +95,8 @@ def classify(title, location, india_only=False, relaxed=False):
 # --- description checks (new matches only) ------------------------------------------
 YEARS_EXP = re.compile(
     r"(?:minimum|min\.?|at least|atleast)?\s*(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d{1,2})\s*)?\+?\s*(?:years?|yrs?)"
-    r"(?:\s*(?:of)?\s*(?:\w+\s+){0,4}?(?:experience|exp\b|industry))",
+    # up to 5 words between, hyphenated ones too: "3–5 years of hands-on software engineering experience"
+    r"(?:\s*(?:of)?\s*(?:[\w/-]+\s+){0,5}?(?:experience|exp\b|industry))",
     re.I,
 )
 CGPA_WORD = re.compile(r"c\.?\s?g\.?\s?p\.?\s?a|\bcpi\b|\bgpa\b|grade point average", re.I)

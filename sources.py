@@ -412,6 +412,10 @@ def describe(s, job):
         if kind == "smartrecruiters":
             d = http(f"https://api.smartrecruiters.com/v1/companies/{s['token']}/postings/{job['id']}")
             return " ".join((sec or {}).get("text", "") for sec in ((d.get("jobAd") or {}).get("sections") or {}).values())
+        if kind == "atlassian":
+            # The job page is server-rendered; its "Your background" list states the years asked.
+            page = http(job["url"], raw=True)
+            return html_text(re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S | re.I))
         if kind == "rippling":
             d = http(f"https://api.rippling.com/platform/api/ats/v1/board/{s['token']}/jobs/{job['id']}")
             desc = d.get("description")

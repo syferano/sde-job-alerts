@@ -100,6 +100,23 @@ def read_source(s, watch):
     return sources.READERS[kind](s)
 
 
+def describe(s, j):
+    """A posting's description, read only for new matches: from the board's reader for standard
+    boards, from <fn>_describe in custom.py where one exists (e.g. apple_describe), else whatever
+    text the reader already gave."""
+    if s["type"] == "channel":
+        return j.get("text") or ""
+    if s["type"] == "custom":
+        fn = getattr(custom, s["fn"] + "_describe", None)
+        if j.get("text") or not fn:
+            return j.get("text") or ""
+        try:
+            return fn(j)
+        except Exception:  # noqa: BLE001 - the alert still goes out, just without requirement tags
+            return ""
+    return sources.describe(s, j)
+
+
 def read_all(srcs, watch):
     """Read sources in parallel; sources sharing a "group" run one after another (for sites that
     rate-limit bursts). Returns [(source, jobs or None, error or None)] in the order given."""
@@ -152,6 +169,7 @@ def main():
     srcs = [s for s in configured if not s.get("off")]
     match = make_match(focus)
     max_years = focus.get("max_years")
+    send_first = bool(focus.get("send_first_read"))   # a new board's open matches are sent, not baselined
     label = focus.get("label") or "fresher SDE roles in India"
     now = datetime.now(timezone.utc)
     today = now.astimezone(IST).strftime("%Y-%m-%d")
@@ -191,7 +209,7 @@ def main():
             for j in jobs or []:
                 c = match(s, j)
                 if c:
-                    keep_it, tags = relevance.check_description(j.get("text") or "", c["level"], max_years, j["title"])
+                    keep_it, tags = relevance.check_description(describe(s, j), c["level"], max_years, j["title"])
                     who = f"{j['company']}: " if j.get("company") else ""
                     note = ("" if keep_it else "DROPPED, ") + "; ".join(tags)
                     print(f"   + {who}{j['title']} | {j.get('location', '')[:60]} | {c['kind']}/{c['level']}"
@@ -246,7 +264,7 @@ def main():
             else:
                 known_titles.add((company.lower(), norm_title(rec["t"])))
             st_jobs[jid] = rec
-            if first_read:
+            if first_read and not send_first:
                 rec["st"] = "baseline"          # a board's first read sets its baseline silently
             elif s.get("via") and (company.lower(), norm_title(rec["t"])) in known_titles:
                 rec["st"] = "dup"               # already seen on the company's own board
@@ -263,8 +281,7 @@ def main():
     # --- read descriptions of the new matches; drop the ones that want too many years
     def check(item):
         s, j, jid, rec = item
-        text = sources.describe(s, j) if s["type"] not in ("custom", "channel") else (j.get("text") or "")
-        return item, relevance.check_description(text, rec["lv"], max_years, rec["t"])
+        return item, relevance.check_description(describe(s, j), rec["lv"], max_years, rec["t"])
 
     for (s, j, jid, rec), (keep, tags) in ThreadPoolExecutor(8).map(check, new_alerts[:DESCRIBE_MAX]):
         rec["tags"] = tags + (j.get("tags") or [])

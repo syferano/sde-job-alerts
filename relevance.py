@@ -1,0 +1,154 @@
+"""Decides whether a posting is a software (SDE-type) role in India that a fresher can apply to.
+
+Title rules run on every posting. Description rules run only on new matches, and only
+where the source gives a description: they drop roles asking for 3+ years and tag
+CGPA cut-offs and wording that names particular colleges.
+"""
+import html
+import re
+
+# --- where ------------------------------------------------------------------------
+INDIA = re.compile(
+    r"\b(india|bengaluru|bangalore|gurugram|gurgaon|mumbai|navi mumbai|thane|hyderabad|secunderabad|pune|noida|"
+    r"greater noida|chennai|new delhi|delhi|ncr|kolkata|ahmedabad|gandhinagar|gift city|jaipur|lucknow|kochi|cochin|"
+    r"coimbatore|vadodara|indore|trivandrum|thiruvananthapuram|mohali|chandigarh|nagpur|mysore|mysuru|bhubaneswar|"
+    r"visakhapatnam|surat|manipal|mangalore|mangaluru)\b|\bIND\b|\(IND\)",  # not ", IN": that's also Indiana
+    re.I,
+)
+
+
+def in_india(location):
+    return bool(INDIA.search(location or ""))
+
+
+# --- what -------------------------------------------------------------------------
+SDE = re.compile(
+    r"\b(software|developer|programmer|sde|sdet|swe|full[- ]?stack|back[- ]?end|front[- ]?end|web|mobile|android|ios|"
+    r"mts|amts|member of (?:the )?technical staff|technologist|machine learning|ml|ai|data engineer|devops|"
+    r"site reliability|sre|platform engineer|infrastructure engineer|cloud engineer|systems? engineer|system software|"
+    r"embedded|firmware|fpga|quant(?:itative)? developer|application engineer|applications? developer|"
+    r"engineering intern|technology intern|tech intern|technology analyst|engineering analyst|graduate engineer|"
+    r"associate engineer|engineer(?:ing)? trainee|graduate trainee|new grad|programmer analyst|c\+\+|java|python|golang|rust)\b"
+    r"|\bengineer\s*[-–,]?\s*(?:i|1)\b|\banalyst\b.*\b(?:engineering|technology|software)\b|\b(?:engineering|technology)\b.*\banalyst\b",
+    re.I,
+)
+NOT_SDE = re.compile(
+    r"\b(sales|account (?:manager|executive)|customer|support|field|pre-?sales|solutions?|implementation|success|partner|"
+    r"recruit\w*|talent|marketing|legal|counsel|finance|financial analyst|accountant|payroll|compliance|audit|tax|"
+    r"trader|operations|researcher|research scientist|scientist|quant(?:itative)? research|product manager|"
+    r"program manager|project manager|product owner|designer|writer|content|business development|procurement|"
+    r"human resources|hr|teacher|tutor|instructor|consultant|advisor|risk|underwrit\w*|actuar\w*|mechanical|civil|"
+    r"facilities|electrician|technician|warehouse|delivery|driver|annotat\w*|trainer|labell?ing|data entry|"
+    r"telecaller|collections?|data analyst|business analyst|bi analyst|phd|ph\.d|postdoc\w*|course|curriculum|instructional|"
+    r"analog|circuit|pcb|physical design|asic|dft|vlsi|mixed[- ]signal|layout)\b",
+    re.I,
+)
+SENIOR = re.compile(
+    r"\b(senior|sr\.?|staff|principal|lead|leader|leadership|manager|director|head|vp|avp|vice president|architect|chief|"
+    r"experienced|expert|distinguished|fellow|ii|iii|iv|2|3|4|5|level\s*[2-9]|smts|lmts|pmts|cmts)\b"
+    r"|\b(?:sde|mts|swe|ic|e|l)[-\s]?[3-9]\b",
+    re.I,
+)
+# "5+ years", "3-5 yrs", and run-together forms like "Engineer_5+ yearsPython".
+TITLE_YEARS = re.compile(r"(?<![\d.])\d{1,2}\s*(?:(?:\+|-|–|to)\s*\d{0,2}\s*)?\+?\s*(?:yrs?|years?)", re.I)
+ENTRY = re.compile(
+    r"\b(graduate|grads?|new ?grad|newgrad|2027|campus|university|college|early[- ]career|entry[- ]level|junior|jr\.?|"
+    # "Associate" alone is a mid-level rank at banks (after Analyst), so only "Associate Software Engineer" etc.
+    r"associate (?:software|engineer|developer|sde|swe)\w*|fresher|freshers|trainee|apprentice|apprenticeship|amts|ncg|"
+    r"engineer\s*[-–]?\s*(?:i|1)|"
+    r"sde[- ]?(?:1|i)|mts[- ]?(?:1|i)|swe[- ]?(?:1|i)|level\s*1|0\s*[-–]\s*[12]\s*(?:yrs?|years?))\b",
+    re.I,
+)
+INTERN = re.compile(r"\b(intern|interns|internship|co-?op)\b", re.I)
+# 2026 graduates are last year's intake and 2028 the next one; summer internships are for 2028 graduates.
+OTHER_YEAR = re.compile(r"\b(2025|2026|2028|2029)\b", re.I)
+SUMMER = re.compile(r"\bsummer\b", re.I)
+
+
+CHALLENGE = re.compile(r"\b(hiring|hackathon|challenge|competition|off[- ]?campus|drive|coding contest|codefest|2027 (?:batch|grad))", re.I)
+
+
+def classify(title, location, india_only=False, relaxed=False):
+    """Return {"kind", "level"} for a relevant posting, else None.
+
+    relaxed: for hiring-challenge channels (e.g. Unstop), also accept titles such as
+    "Flipkart GRiD 7.0" or "Off-campus hiring challenge" that don't name a role.
+    """
+    t = html.unescape(title or "")
+    if not (india_only or in_india(location)):
+        return None
+    if OTHER_YEAR.search(t):
+        return None
+    if relaxed and CHALLENGE.search(t) and not NOT_SDE.search(t) and not SENIOR.search(t):
+        return {"kind": "challenge", "level": "entry"}
+    if not SDE.search(t) or NOT_SDE.search(t):
+        return None
+    if INTERN.search(t):
+        if SENIOR.search(t) or SUMMER.search(t):
+            return None
+        return {"kind": "intern", "level": "entry"}
+    if SENIOR.search(t) or TITLE_YEARS.search(t):
+        return None
+    return {"kind": "full-time", "level": "entry" if ENTRY.search(t) else "unstated"}
+
+
+# --- description checks (new matches only) ------------------------------------------
+YEARS_EXP = re.compile(
+    r"(?:minimum|min\.?|at least|atleast)?\s*(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d{1,2})\s*)?\+?\s*(?:years?|yrs?)"
+    r"(?:\s*(?:of)?\s*(?:\w+\s+){0,4}?(?:experience|exp\b|industry))",
+    re.I,
+)
+CGPA_WORD = re.compile(r"c\.?\s?g\.?\s?p\.?\s?a|\bcpi\b|\bgpa\b|grade point average", re.I)
+NUMBER = re.compile(r"(?<![\d.])(\d{1,2}(?:\.\d{1,2})?)(?:\s*/\s*(10|4(?:\.0)?))?(?![\d%])")
+COLLEGE = re.compile(
+    r"\b(IITs?|BITS|NITs?|IIITs?)\b|\b(premier|top[- ]tier|tier[- ]?(?:1|i|one)|top|leading|prestigious|elite)\s+"
+    r"(?:institutes?|institutions?|colleges?|universit(?:y|ies)|schools?)\b",
+)
+
+
+def plain_text(s):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(s or "")))
+
+
+def min_years(text):
+    """Smallest 'N years of experience' the posting asks for, or None."""
+    found = []
+    for m in YEARS_EXP.finditer(text):
+        n = int(m.group(1))
+        if 0 < n <= 20:
+            found.append(n)
+    return min(found) if found else None
+
+
+def cgpa_cutoff(text):
+    best = None
+    for m in CGPA_WORD.finditer(text):
+        window = text[max(0, m.start() - 40): m.end() + 60]
+        for n in NUMBER.finditer(window):
+            value, scale = float(n.group(1)), n.group(2)
+            if (scale and scale.startswith("4")) or (not scale and value <= 4.0 and "gpa" in m.group(0).lower()):
+                value = round(value * 2.5, 2)
+            if 5.0 <= value < 10.0:
+                best = max(best or 0.0, value)
+    return best
+
+
+def check_description(text, level):
+    """Return (keep, tags) from the posting's description."""
+    text = plain_text(text)
+    tags = []
+    if not text:
+        return True, tags
+    yrs = min_years(text)
+    if yrs is not None:
+        if yrs >= 3 and level != "entry":
+            return False, [f"asks {yrs}+ yrs"]
+        if yrs >= 1:
+            tags.append(f"asks {yrs}+ yr" + ("s" if yrs > 1 else ""))
+    cg = cgpa_cutoff(text)
+    if cg:
+        tags.append(f"CGPA ≥ {cg:g}")
+    m = COLLEGE.search(text)
+    if m:
+        tags.append(f"names {m.group(0).strip()}")
+    return True, tags

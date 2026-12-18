@@ -1,0 +1,326 @@
+"""Job watcher: reads every board in companies.json, finds new fresher SDE roles in India
+and sends each one to Telegram.
+
+Run by GitHub Actions every 5 minutes (see .github/workflows/watch.yml). State lives in
+state/state.json, committed back to the repo after each run, so a job is alerted once.
+
+Usage:
+    python watch.py                 normal run (sends alerts if TELEGRAM_* env vars are set)
+    python watch.py --dry-run       print alerts instead of sending them
+    python watch.py --only Amazon   read matching sources and list what passes the filter; saves nothing
+"""
+import argparse
+import html
+import json
+import os
+import re
+import sys
+import threading
+import zlib
+from concurrent.futures import ThreadPoolExecutor, wait
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # the modules below sit next to this file
+
+import relevance  # noqa: E402
+import sources  # noqa: E402
+import telegram  # noqa: E402
+IST = timezone(timedelta(hours=5, minutes=30))
+DEADLINE_S = 330            # stop waiting for slow boards after 5.5 minutes
+FAIL_ALERT_AFTER = timedelta(hours=1)
+DESCRIBE_MAX = 40           # descriptions read per run, for new matches only
+INDIVIDUAL_MAX = 8          # above this many new matches in one run, send a digest instead
+FORGET_AFTER_DAYS = 45      # drop closed or long-unseen jobs from state
+STALE_AFTER_DAYS = 21       # a job from a partial board not seen this long counts as closed
+
+
+def load_extra(module_name):
+    try:
+        return __import__(module_name)
+    except ImportError:
+        return None
+
+
+custom = load_extra("custom")
+channels = load_extra("channels")
+
+
+def source_key(s):
+    return s.get("key") or f"{s['company']}|{s['type']}"
+
+
+def due(s, now):
+    """Sources with "every": N minutes run in one 5-minute slot out of N/5."""
+    every = max(5, int(s.get("every", 5)))
+    if every <= 5:
+        return True
+    n = every // 5
+    slot = int(now.timestamp() // 300)
+    return slot % n == zlib.crc32(source_key(s).encode()) % n
+
+
+def watchlist(cfg):
+    """Company names third-party channels match against: the "watchlist" block (with aliases and
+    LinkedIn ids) plus every company that has a board in "sources"."""
+    watch = {k: dict(v) for k, v in (cfg.get("watchlist") or {}).items()}
+    for s in cfg["sources"]:
+        if s["type"] != "channel":
+            watch.setdefault(s["company"], {})
+    return watch
+
+
+def read_source(s, watch):
+    kind = s["type"]
+    if kind == "custom":
+        return getattr(custom, s["fn"])()
+    if kind == "channel":
+        return getattr(channels, s["fn"])(watch, **(s.get("args") or {}))
+    return sources.READERS[kind](s)
+
+
+def read_all(srcs, watch):
+    """Read sources in parallel; sources sharing a "group" run one after another (for sites that
+    rate-limit bursts). Returns [(source, jobs or None, error or None)] in the order given."""
+    groups = {}
+    for s in srcs:
+        groups.setdefault(s.get("group") or source_key(s), []).append(s)
+    got, lock = {}, threading.Lock()
+
+    def run(group):
+        for s in group:
+            try:
+                r = (s, read_source(s, watch), None)
+            except Exception as e:  # noqa: BLE001 - any failure is reported per source
+                r = (s, None, f"{type(e).__name__}: {str(e)[:140]}")
+            with lock:
+                got[source_key(s)] = r
+
+    ex = ThreadPoolExecutor(max_workers=20)
+    wait([ex.submit(run, g) for g in groups.values()], timeout=DEADLINE_S)
+    with lock:
+        return [got.get(source_key(s)) or (s, None, "TimeoutError: no answer in time") for s in srcs]
+
+
+def norm_title(t):
+    return re.sub(r"[^a-z0-9]+", " ", (t or "").lower()).strip()
+
+
+def fmt_job(j):
+    bits = [html.escape(j["l"][:80] or "India")]
+    bits.append({"intern": "Internship", "challenge": "Hiring challenge"}.get(j["k"], "Entry-level" if j["lv"] == "entry" else "Level not stated"))
+    bits += [html.escape(t) for t in j.get("tags") or []]
+    if j.get("via"):
+        bits.append(f"via {html.escape(j['via'])}")
+    return (f"🆕 <b>{html.escape(j['c'])}</b> · {html.escape(j['t'])}\n"
+            f"📍 {' · '.join(bits)}\n<a href=\"{html.escape(j['u'], quote=True)}\">Open the posting</a>")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--only", help="company name (substring) to test; saves nothing")
+    ap.add_argument("--state", default=str(HERE / "state" / "state.json"))
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+
+    cfg = json.loads((HERE / "companies.json").read_text(encoding="utf-8"))
+    srcs = [s for s in cfg["sources"] if not s.get("off")]
+    now = datetime.now(timezone.utc)
+    today = now.astimezone(IST).strftime("%Y-%m-%d")
+    stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    if args.only:
+        srcs = [s for s in srcs if args.only.lower() in s["company"].lower()]
+    else:
+        srcs = [s for s in srcs if due(s, now)]
+
+    state_path = Path(args.state)
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    st_sources = state.setdefault("sources", {})
+    st_jobs = state.setdefault("jobs", {})
+
+    # --- read every due board, with an overall deadline. Company boards are handled before
+    # third-party channels so a channel's copy of a job seen on the company board is skipped.
+    results = read_all(srcs, watchlist(cfg))
+    results.sort(key=lambda r: r[0]["type"] == "channel")
+
+    if args.only:
+        for s, jobs, err in results:
+            print(f"== {s['company']} ({s['type']}): {err or f'{len(jobs)} postings read'}")
+            for j in jobs or []:
+                c = relevance.classify(j["title"], j.get("location", ""), s.get("india_only"), s.get("relaxed"))
+                if c:
+                    who = f"{j['company']}: " if j.get("company") else ""
+                    print(f"   + {who}{j['title']} | {j.get('location', '')[:60]} | {c['kind']}/{c['level']} | {j['url']}")
+        sys.stdout.flush()
+        os._exit(0)
+
+    # Titles already known from company boards, to skip third-party reposts of the same job.
+    known_titles = {(v["c"].lower(), norm_title(v["t"])) for v in st_jobs.values() if not v.get("via")}
+
+    new_alerts, health_notes = [], []
+    for s, jobs, err in results:
+        key = source_key(s)
+        info = st_sources.setdefault(key, {})
+        if err:
+            if not info.get("fail_since"):
+                info["fail_since"] = stamp
+            info["err"] = err
+            since = datetime.strptime(info["fail_since"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            if now - since >= FAIL_ALERT_AFTER and not info.get("fail_alerted") and not s.get("quiet"):
+                info["fail_alerted"] = True
+                health_notes.append(f"⚠️ Can't read <b>{html.escape(s['company'])}</b> ({s['type']}) for over an hour: {html.escape(err)}")
+            continue
+        if info.get("fail_alerted"):
+            health_notes.append(f"✅ <b>{html.escape(s['company'])}</b> can be read again")
+        info.pop("fail_since", None)
+        info.pop("fail_alerted", None)
+        info.pop("err", None)
+        first_read = "init" not in info
+        info.setdefault("init", stamp)
+
+        seen_now = set()
+        for j in jobs:
+            c = relevance.classify(j["title"], j.get("location", ""), s.get("india_only"), s.get("relaxed"))
+            if not c:
+                continue
+            company = j.get("company") or s["company"]
+            jid = f"{key}#{j['id']}"
+            seen_now.add(jid)
+            rec = st_jobs.get(jid)
+            if rec:
+                if rec.get("ls") != today:
+                    rec["ls"] = today
+                if not rec.get("open"):
+                    rec["open"], rec["cl"] = True, None
+                continue
+            rec = {"c": company, "t": j["title"].strip(), "l": (j.get("location") or "").strip()[:120], "u": j["url"],
+                   "src": key, "fs": stamp, "ls": today, "k": c["kind"], "lv": c["level"], "p": j.get("posted", ""),
+                   "open": True}
+            if s.get("via"):
+                rec["via"] = j.get("via") or s["via"]
+            else:
+                known_titles.add((company.lower(), norm_title(rec["t"])))
+            st_jobs[jid] = rec
+            if first_read:
+                rec["st"] = "baseline"          # a board's first read sets its baseline silently
+            elif s.get("via") and (company.lower(), norm_title(rec["t"])) in known_titles:
+                rec["st"] = "dup"               # already seen on the company's own board
+            else:
+                rec["st"] = "pending"
+                new_alerts.append((s, j, jid, rec))
+
+        # Closures: only boards read in full can say a job is gone.
+        if not getattr(jobs, "partial", False):
+            for jid, rec in st_jobs.items():
+                if rec["src"] == key and rec.get("open") and jid not in seen_now:
+                    rec["open"], rec["cl"] = False, today
+
+    # --- read descriptions of the new matches; drop the ones that want 3+ years
+    def check(item):
+        s, j, jid, rec = item
+        text = sources.describe(s, j) if s["type"] not in ("custom", "channel") else (j.get("text") or "")
+        return item, relevance.check_description(text, rec["lv"])
+
+    for (s, j, jid, rec), (keep, tags) in ThreadPoolExecutor(8).map(check, new_alerts[:DESCRIBE_MAX]):
+        rec["tags"] = tags + (j.get("tags") or [])
+        if not keep:
+            rec["st"] = "skip"
+
+    # --- send: this run's matches plus any earlier sends that failed
+    pending = [(jid, rec) for jid, rec in st_jobs.items() if rec.get("st") == "pending"]
+    pending.sort(key=lambda x: (x[1]["fs"], x[1]["c"], x[1]["t"]))
+    send = (lambda text, silent=False: print("\n--- alert ---\n" + text)) if (args.dry_run or not telegram.configured()) else telegram.send
+    if not telegram.configured() and not args.dry_run:
+        print("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set: printing alerts instead of sending.")
+
+    try:
+        if len(pending) <= INDIVIDUAL_MAX:
+            for jid, rec in pending:
+                send(fmt_job(rec))
+                rec["st"] = "sent"
+        else:
+            head = f"🆕 <b>{len(pending)} new fresher SDE roles in India</b>"
+            for i, msg in enumerate(telegram.chunks([head] + [fmt_job(rec) for _, rec in pending])):
+                send(msg, silent=i > 0)
+            for jid, rec in pending:
+                rec["st"] = "sent"
+    except Exception as e:  # unsent jobs stay pending and go out next run
+        print(f"Telegram send failed: {type(e).__name__}: {e}")
+
+    # --- daily heartbeat after 09:00 IST
+    ist_now = now.astimezone(IST)
+    if state.get("beat") != today and ist_now.hour >= 9 and not args.dry_run:
+        day_ago = (now - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        recent = sum(1 for r in st_jobs.values() if r.get("st") == "sent" and r["fs"] >= day_ago)
+        failing = sorted(k.split("|")[0] for k, v in st_sources.items() if v.get("fail_since"))
+        open_n = sum(1 for r in st_jobs.values() if r.get("open") and r.get("st") in ("sent", "baseline"))
+        msg = (f"☀️ Daily check: watching {len(cfg['sources'])} sources. {recent} new role(s) alerted in the last 24 h; "
+               f"{open_n} matching roles open now.")
+        if failing:
+            msg += f"\nNot readable right now: {html.escape(', '.join(failing))}."
+        try:
+            send(msg, silent=True)
+            state["beat"] = today
+        except Exception as e:
+            print(f"Heartbeat failed: {e}")
+    if health_notes:
+        try:
+            for m in telegram.chunks(health_notes, sep="\n"):
+                send(m, silent=True)
+        except Exception as e:
+            print(f"Health note failed: {e}")
+
+    # --- tidy state: close stale jobs from partial boards, forget old ones
+    stale = (now - timedelta(days=STALE_AFTER_DAYS)).astimezone(IST).strftime("%Y-%m-%d")
+    forget = (now - timedelta(days=FORGET_AFTER_DAYS)).astimezone(IST).strftime("%Y-%m-%d")
+    for jid in list(st_jobs):
+        rec = st_jobs[jid]
+        if rec.get("open") and rec.get("ls", today) < stale:
+            rec["open"], rec["cl"] = False, today
+        if not rec.get("open") and (rec.get("cl") or rec.get("ls", today)) < forget:
+            del st_jobs[jid]
+    live_keys = {source_key(s) for s in cfg["sources"]}
+    for k in list(st_sources):
+        if k not in live_keys:
+            del st_sources[k]
+
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    write_open_jobs(st_jobs, now)
+
+    ok = sum(1 for _, _, e in results if not e)
+    print(f"{stamp}: read {ok}/{len(results)} sources; {len(new_alerts)} new match(es); "
+          f"{sum(1 for r in st_jobs.values() if r.get('st') == 'pending')} unsent.")
+    for s, _, e in results:
+        if e:
+            print(f"  failed: {s['company']} ({s['type']}): {e}")
+    sys.stdout.flush()
+    os._exit(0)  # don't wait for boards that never answered
+
+
+def write_open_jobs(st_jobs, now):
+    rows = sorted((r for r in st_jobs.values() if r.get("open") and r.get("st") in ("sent", "baseline")),
+                  key=lambda r: (r["fs"], r["c"]), reverse=True)
+    out = [
+        "# Open fresher SDE roles in India",
+        "",
+        f"Updated {now.astimezone(IST):%d %b %Y, %H:%M} IST: {len(rows)} roles at {len({r['c'] for r in rows})} companies. "
+        "\"First seen\" is when the watcher first found the posting; roles present when a board was first added show that date.",
+        "",
+        "| First seen | Company | Role | Location | Type |",
+        "|---|---|---|---|---|",
+    ]
+    for r in rows:
+        kind = {"intern": "Internship", "challenge": "Hiring challenge"}.get(r["k"], "Entry-level" if r["lv"] == "entry" else "Level not stated")
+        tags = "; ".join(r.get("tags") or [])
+        cell = lambda x: x.replace("|", "/").replace("\n", " ")
+        out.append(f"| {r['fs'][:10]} | {cell(r['c'])} | [{cell(r['t'])}]({r['u']}) | {cell(r['l'][:60])} | "
+                   f"{kind}{'; ' + cell(tags) if tags else ''}{' (via ' + r['via'] + ')' if r.get('via') else ''} |")
+    (HERE / "OPEN_JOBS.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,101 @@
+# SDE job alerts
+
+Watches 95 companies' career sites, plus LinkedIn, Unstop and HackerEarth, every 5 minutes. When a new software engineering role in India that a fresher can apply to appears, it sends a Telegram message with the link.
+
+It runs on GitHub Actions, so nothing needs to stay on at home. The roles open right now are listed in [OPEN_JOBS.md](OPEN_JOBS.md).
+
+## Setup (once)
+
+1. In Telegram, open **@BotFather**, send `/newbot`, and choose a name and a username. BotFather replies with a token.
+2. From this folder, run `python setup_telegram.py`.
+3. Paste the token when asked. Typing stays hidden.
+4. Open your new bot and press **Start**.
+
+The script then:
+- sends a test message;
+- saves the token and your chat id as this repo's Actions secrets (it needs the GitHub CLI, `gh`, signed in);
+- starts the first run.
+
+The first read of each board records what is already there without alerting. After that, every new matching role is sent once.
+
+## What gets sent
+
+A posting is sent when all of these hold:
+
+- **Software role.** The title names a software role: software, developer, SDE, SDET, full stack, backend, mobile, ML/AI, data engineer, DevOps or SRE, platform or infrastructure engineer, embedded or firmware, FPGA, quant developer, technology analyst, and so on.
+- **Not another field.** The title isn't sales, support, solutions, research scientist, product or program management, design, HR or finance, or analog or VLSI hardware.
+- **In India.** The location is in India, or the board is already limited to India.
+- **Not senior.** The title doesn't say Senior, Staff, Principal, Lead, Manager, Architect, II/III, SDE-3 or a level above 1, LMTS/SMTS, or "N+ years".
+- **No other graduating year.** The title doesn't name another graduation year (2025, 2026, 2028) or a summer internship.
+- **Few years asked.** For a new match whose description can be read, the description doesn't ask for 3 or more years of experience, unless the title marks the role as entry-level.
+
+Each alert says whether the role is entry-level, an internship, a hiring challenge, or of unstated level. It also shows what the description asks for where it says so: years of experience, a CGPA cut-off, or named colleges.
+
+Up to 8 new roles in a run arrive as separate messages. More than that arrive as one digest.
+
+Housekeeping messages:
+- **Daily check:** a silent message after 9:00 IST says the watcher is alive and lists any board it can't read.
+- **Unreadable board:** a board that can't be read for an hour gets one warning.
+- **Readable again:** when that board works again, you get a note.
+
+## Where it looks
+
+**Company career sites.** Most are read through the job-board software behind them:
+- Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Rippling;
+- Workday, with each site's own India filter;
+- Eightfold, Oracle Recruiting, Radancy, TurboHire, Kula.
+
+The rest are read from their own pages or APIs, in [custom.py](custom.py): Google, Apple, Meta, Amazon, Goldman Sachs, D. E. Shaw, Citadel, Bloomberg, ServiceNow and others.
+
+**Third-party channels**, in [channels.py](channels.py). These are kept only when a watched company posted the role:
+- **LinkedIn:** the public job search, one query across the watched companies' LinkedIn pages for roles posted in the last hour.
+- **Unstop:** jobs, internships, hiring challenges, hackathons and competitions.
+- **HackerEarth:** hiring challenges.
+
+A channel's copy of a role already seen on the company's own site is skipped.
+
+Not covered:
+- **Naukri, Indeed, Foundit, Instahyre, Hirist, Wellfound:** they need a login or captcha, or block scripts.
+- **Eternal (Zomato, Blinkit):** hires only through employee referrals.
+- **Ebullient Securities:** publishes no job list.
+- **JPMorgan Chase:** its careers server was in an Oracle outage when this was set up. It's configured and starts working when the server is back.
+
+## How fast
+
+GitHub starts scheduled runs every 5 minutes at best, and often a few minutes late. Expect most alerts within 5–15 minutes of a posting going live.
+
+LinkedIn often refuses scripted requests. If GitHub's servers get refused for good, LinkedIn simply stays quiet, and the company sites still cover those companies.
+
+For faster checks, run the watcher on any always-on machine. Use a loop such as `while true; do python3 watch.py; sleep 120; done` with the two `TELEGRAM_*` variables set. Then turn off the GitHub workflow so the two don't alert twice.
+
+## Files
+
+| File | What it is |
+|---|---|
+| [companies.json](companies.json) | Every board read: its type, address and India filter. Also the watchlist of companies the channels look for, with their LinkedIn ids. |
+| [watch.py](watch.py) | Reads the boards, finds new matches, sends alerts, saves state. |
+| [relevance.py](relevance.py) | The title, location and description rules above. |
+| [sources.py](sources.py) | Readers for the job-board platforms. |
+| [custom.py](custom.py) | Readers for sites with their own software. |
+| [channels.py](channels.py) | LinkedIn, Unstop, HackerEarth. |
+| [telegram.py](telegram.py) | Sends messages. |
+| [setup_telegram.py](setup_telegram.py) | One-time Telegram setup. |
+| `state/state.json` | What has been seen and sent. The workflow commits it after each run that changed something. |
+| [OPEN_JOBS.md](OPEN_JOBS.md) | Matching roles open now, newest first. |
+
+## Changing it
+
+**Add a company.** Add an entry to `sources` in companies.json, for example `{"company": "Name", "type": "greenhouse", "token": "boardtoken"}`. Copy the shape of an entry with the same `type`.
+
+Other settings on an entry:
+- `"every": 30` reads the board every 30 minutes;
+- `"off": true` pauses it;
+- `"india_only": true` marks a board that is already limited to India.
+
+**Test a board without saving or sending anything:** `python watch.py --only Name`. It lists every posting that passes the filter.
+
+**Rehearse a full run:** `python watch.py --dry-run --state some/other/path.json`. It prints the alerts instead of sending them.
+
+**Pause everything.** On the repo's Actions tab, open "Watch job boards" and choose "Disable workflow".
+
+GitHub turns off scheduled workflows in a repo with no activity for 60 days. The daily check message changes the state file and is committed, which keeps the repo active.

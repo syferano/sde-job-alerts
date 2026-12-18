@@ -1,5 +1,19 @@
 {
  "jobs": {
+  "Adobe|workday#R174197": {
+   "c": "Adobe",
+   "fs": "2026-12-18T11:06:44Z",
+   "k": "full-time",
+   "l": "Bangalore",
+   "ls": "2026-12-18",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-16",
+   "src": "Adobe|workday",
+   "st": "baseline",
+   "t": "Full Stack Engineer",
+   "u": "https://adobe.wd5.myworkdayjobs.com/en-US/external_experienced/job/Bangalore/Full-Stack-Engineer_R174197"
+  },
   "Airbnb|greenhouse#8312713": {
    "c": "Airbnb",
    "fs": "2026-12-18T11:05:23Z",
@@ -829,6 +843,22 @@
    "u": "https://www.linkedin.com/jobs/view/4470093035/",
    "via": "LinkedIn"
   },
+  "LinkedIn|channel#4495023979": {
+   "c": "Qualcomm",
+   "fs": "2026-12-18T11:06:44Z",
+   "k": "full-time",
+   "l": "Greater Hyderabad Area",
+   "ls": "2026-12-18",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-18",
+   "src": "LinkedIn|channel",
+   "st": "pending",
+   "t": "DSP Systems Engineer",
+   "tags": [],
+   "u": "https://www.linkedin.com/jobs/view/4495023979/",
+   "via": "LinkedIn"
+  },
   "LinkedIn|channel#4503958956": {
    "c": "BlackRock",
    "fs": "2026-12-18T11:05:23Z",
@@ -843,6 +873,20 @@
    "t": "Associate, Front-end Developer",
    "u": "https://www.linkedin.com/jobs/view/4503958956/",
    "via": "LinkedIn"
+  },
+  "Mastercard|workday#R-294983": {
+   "c": "Mastercard",
+   "fs": "2026-12-18T11:06:44Z",
+   "k": "full-time",
+   "l": "Pune, India",
+   "ls": "2026-12-18",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-15",
+   "src": "Mastercard|workday",
+   "st": "baseline",
+   "t": "Software Engineer (Database Developer)",
+   "u": "https://mastercard.wd1.myworkdayjobs.com/en-US/CorporateCareers/job/Pune-India/Software-Engineer--Database-Developer-_R-294983"
   },
   "MathWorks|custom#37146": {
    "c": "MathWorks",
@@ -2048,6 +2092,34 @@
    "t": "C++ Software Engineer (INDIA)",
    "u": "https://apply.workable.com/j/098ED84D17"
   },
+  "WEX|workday#R22750": {
+   "c": "WEX",
+   "fs": "2026-12-18T11:06:44Z",
+   "k": "full-time",
+   "l": "India - Bangalore Office",
+   "ls": "2026-12-18",
+   "lv": "entry",
+   "open": true,
+   "p": "",
+   "src": "WEX|workday",
+   "st": "baseline",
+   "t": "Software Development Engineer 1",
+   "u": "https://wexinc.wd5.myworkdayjobs.com/en-US/WEXInc/job/India---Bangalore-Office/Software-Development-Engineer-1_R22750"
+  },
+  "WEX|workday#R23218": {
+   "c": "WEX",
+   "fs": "2026-12-18T11:06:44Z",
+   "k": "full-time",
+   "l": "India - Bangalore",
+   "ls": "2026-12-18",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-14",
+   "src": "WEX|workday",
+   "st": "baseline",
+   "t": "Software Development Engineer",
+   "u": "https://wexinc.wd5.myworkdayjobs.com/en-US/WEXInc/job/India---Bangalore/Software-Development-Engineer_R23218"
+  },
   "Zanskar Research|custom#62989": {
    "c": "Zanskar Research",
    "fs": "2026-12-18T11:05:23Z",
@@ -2197,8 +2269,7 @@
    "init": "2026-12-18T11:05:23Z"
   },
   "Adobe|workday": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-18T11:05:23Z"
+   "init": "2026-12-18T11:06:44Z"
   },
   "Airbnb|greenhouse": {
    "init": "2026-12-18T11:05:23Z"
@@ -2317,8 +2388,7 @@
    "init": "2026-12-18T11:05:23Z"
   },
   "Mastercard|workday": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-18T11:05:23Z"
+   "init": "2026-12-18T11:06:44Z"
   },
   "MathWorks|custom": {
    "init": "2026-12-18T11:05:23Z"
@@ -2452,8 +2522,7 @@
    "fail_since": "2026-12-18T11:05:23Z"
   },
   "WEX|workday": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-18T11:05:23Z"
+   "init": "2026-12-18T11:06:44Z"
   },
   "Walmart Global Tech|workday": {
    "init": "2026-12-18T11:05:23Z"

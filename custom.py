@@ -75,31 +75,50 @@ def _af_blocks(text):
             continue
 
 
+GOOGLE_LEVELS = {1: "early", 2: "mid", 3: "advanced", 5: "intern"}  # field 20 of a job; checked 18 Dec 2026
+
+
 def google():
-    """Google Careers, India, newest-updated first: the job list is embedded in the page's
-    AF_initDataCallback data. Two pages, 20 jobs each."""
-    out = {}
-    for page in (1, 2):
-        text = http(f"https://www.google.com/about/careers/applications/jobs/results/?location=India&q=&sort_by=date&page={page}",
-                    raw=True, headers=PAGE_HEADERS)
-        jobs = None
+    """Google Careers, India, Early-level jobs (the level a new graduate is hired at), every page.
+    The job list is embedded in the page's AF_initDataCallback data as
+    [jobs, None, total, page size]. Per job: 0 id, 1 title, 9 locations, 12 posted (epoch s),
+    19 minimum qualifications (HTML), 20 level. The minimum qualifications go to the
+    description check as "text", so roles that ask for years of experience can be dropped."""
+    out, total = {}, None
+    for page in range(1, 11):
+        text = http("https://www.google.com/about/careers/applications/jobs/results/"
+                    f"?location=India&target_level=EARLY&sort_by=date&page={page}", raw=True, headers=PAGE_HEADERS)
+        block = None
         for val in _af_blocks(text):
             try:
                 if isinstance(val[0], list) and val[0] and isinstance(val[0][0], list) and str(val[0][0][0]).isdigit():
-                    jobs = val[0]
+                    block = val
                     break
             except (IndexError, TypeError, KeyError):
                 continue
-        if jobs is None:
+        if block is None:
+            if page > 1 and total is not None and len(out) >= total:
+                break
             raise ValueError("no job list in the page data")
+        jobs = block[0]
+        total = block[2] if len(block) > 2 and isinstance(block[2], int) else total
         for j in jobs:
+            level = GOOGLE_LEVELS.get(j[20]) if len(j) > 20 else None
+            if level not in (None, "early"):  # the level filter in the address stopped working
+                continue
             locs = [l[0] for l in (j[9] or []) if l]
             ts = (j[12] or [None])[0] if len(j) > 12 and j[12] else None
+            quals = j[19][1] if len(j) > 19 and isinstance(j[19], list) and len(j[19]) > 1 else ""
             out[j[0]] = {"id": j[0], "title": j[1], "location": "; ".join(locs),
                          "url": f"https://www.google.com/about/careers/applications/jobs/results/{j[0]}",
-                         "posted": s_date(int(ts)) if ts else ""}
+                         "posted": s_date(int(ts)) if ts else "", "text": quals or "",
+                         "level": "entry" if level == "early" else None}
+        if len(jobs) < 20 or (total is not None and page * 20 >= total):
+            break
         time.sleep(1)
-    return done(list(out.values()), partial=True)
+    if total is None:
+        raise ValueError("no result count in the page data")
+    return done(list(out.values()), partial=len(out) < total)
 
 
 META_DOC_ID = "9114524511922157"  # CareersJobSearchResultsDataQuery; Meta may rotate it

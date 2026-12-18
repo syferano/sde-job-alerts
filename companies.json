@@ -1,6 +1,14 @@
 {
   "_note": "What the watcher reads. 'sources': one entry per job board; type picks the reader in sources.py ('custom' = a function in custom.py, 'channel' = a third-party site in channels.py). india_only: the board is already limited to India, so the location text isn't checked. every: minutes between reads (default 5). group: sources in one group are read one after another (sites that refuse bursts). off: true skips a source. 'watchlist': the companies third-party channels look for, with other names they post under and their LinkedIn company ids; every company with a board below is also looked for. Endpoints checked 18 Dec 2026.",
 
+  "focus": {
+    "_note": "Set 18 Dec 2026: watch Google only, for software engineering roles a 2027 graduate can apply to. While this block is here, only the 'sources' named in it are read, channels look only for those companies, a role's title must match 'titles' (hiring challenges excepted), and a role whose minimum qualifications ask for more than 'max_years' years of experience is dropped unless its title names it a university-graduate or new-grad role. LinkedIn is left out: every Google job is on Google's own site, and LinkedIn's copies carry no level or qualifications, so senior roles would slip through. Delete this block to watch every source below again; their first read is then a silent baseline.",
+    "sources": ["Google", "Unstop", "HackerEarth"],
+    "titles": "\\b(software engineer(?:ing)?|software developer|swe|sde|site reliability engineer|sre|applications? engineer(?:ing)?|machine learning engineer|ml engineer|university grad\\w*|new ?grads?)\\b",
+    "max_years": 0,
+    "label": "Google SDE roles for freshers in India"
+  },
+
   "watchlist": {
     "Jane Street": {"linkedin": [1713404]},
     "Tower Research": {"aliases": ["Tower Research Capital"], "linkedin": [36865]},

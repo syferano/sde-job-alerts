@@ -1,6 +1,6 @@
 # SDE job alerts
 
-Watches 95 companies' career sites, plus LinkedIn, Unstop and HackerEarth, every 5 minutes. When a new software engineering role in India that a fresher can apply to appears, it sends a Telegram message with the link.
+**Now watching Google only (since 18 Dec 2026).** Every 5 minutes it reads Google's careers site for India, plus Unstop and HackerEarth for Google hiring challenges. When a new Google software engineering role that a 2027 graduate can apply to appears, it sends a Telegram message with the link. Telegram gets nothing else, apart from a warning if Google's site can't be read for an hour. See [Focus](#focus) for the rules and how to go back to all 95 companies.
 
 It runs on GitHub Actions, so nothing needs to stay on at home. The roles open right now are listed in [OPEN_JOBS.md](OPEN_JOBS.md).
 
@@ -20,7 +20,7 @@ The first read of each board records what is already there without alerting. Aft
 
 ## What gets sent
 
-A posting is sent when all of these hold:
+While the focus block is in companies.json, its rules come first; see [Focus](#focus). Without it, a posting is sent when all of these hold:
 
 - **Software role.** The title names a software role: software, developer, SDE, SDET, full stack, backend, mobile, ML/AI, data engineer, DevOps or SRE, platform or infrastructure engineer, embedded or firmware, FPGA, quant developer, technology analyst, and so on.
 - **Not another field.** The title isn't sales, support, solutions, research scientist, product or program management, design, HR or finance, or analog or VLSI hardware.
@@ -33,10 +33,11 @@ Each alert says whether the role is entry-level, an internship, a hiring challen
 
 Up to 8 new roles in a run arrive as separate messages. More than that arrive as one digest.
 
-Housekeeping messages:
-- **Daily check:** a silent message after 9:00 IST says the watcher is alive and lists any board it can't read.
-- **Unreadable board:** a board that can't be read for an hour gets one warning.
+The only other messages, both silent:
+- **Unreadable board:** a board that can't be read for an hour gets one warning, so silence never means the watcher is broken.
 - **Readable again:** when that board works again, you get a note.
+
+There is no daily check-in message.
 
 ## Where it looks
 
@@ -83,6 +84,20 @@ For faster checks, run the watcher on any always-on machine. Use a loop such as 
 | `state/state.json` | What has been seen and sent. The workflow commits it after each run that changed something. |
 | [OPEN_JOBS.md](OPEN_JOBS.md) | Matching roles open now, newest first. |
 
+## Focus
+
+The `focus` block at the top of companies.json narrows the watcher. It now holds Google:
+
+- **Sources read:** only those named in `sources`: Google's careers site, Unstop and HackerEarth. The two channels look only for Google. LinkedIn is left out: every Google job is on Google's own site, and LinkedIn's copies carry no level or qualifications, so senior roles would slip through.
+- **Google's site:** read through its Early level, the level new graduates are hired at, in India, every page each run. Each job's minimum qualifications are read too.
+- **Title:** must match `titles`: Software Engineer, software developer, SWE/SDE, Site Reliability Engineer, Applications Engineer, ML engineer, or University Graduate/new grad. That leaves out Data Engineer, Web Solutions Engineer, data-center roles and the like. Senior titles, including "Software Engineer II", stay out as before. Hiring challenges don't need a matching title.
+- **Experience:** with `max_years: 0`, a role whose minimum qualifications ask for any years of experience is dropped. The exception is a title that names it a University Graduate or new-grad role. Raise `max_years` to 1 to also get roles asking for a year.
+- **Graduating year:** titles naming another year (2025, 2026, 2028) are dropped, as before.
+
+On 18 Dec 2026 Google had 28 Early-level openings in India. One was a software role, Software Engineer, Security/Privacy, and it asks for 1 year of experience, so nothing matched.
+
+**Go back to all companies:** delete the `focus` block. Boards outside the focus lose their saved state while it's on, so their first read afterwards is a silent baseline, not a flood of old roles.
+
 ## Changing it
 
 **Add a company.** Add an entry to `sources` in companies.json, for example `{"company": "Name", "type": "greenhouse", "token": "boardtoken"}`. Copy the shape of an entry with the same `type`.
@@ -98,4 +113,4 @@ Other settings on an entry:
 
 **Pause everything.** On the repo's Actions tab, open "Watch job boards" and choose "Disable workflow".
 
-GitHub turns off scheduled workflows in a repo with no activity for 60 days. The daily check message changes the state file and is committed, which keeps the repo active.
+GitHub turns off scheduled workflows in a repo with no activity for 60 days. The watcher writes the date into the state file once a day, without sending anything, and that change is committed, which keeps the repo active.

@@ -59,7 +59,12 @@ def main():
     if chat is None:
         sys.exit("No message arrived. Press Start in the bot's chat, then rerun this script.")
 
-    tg(token, "sendMessage", chat_id=chat, text="✅ Job alerts are connected. New fresher SDE roles in India will arrive here.")
+    try:
+        with open("companies.json", encoding="utf-8") as f:
+            what = (json.load(f).get("focus") or {}).get("label") or "fresher SDE roles in India"
+    except (OSError, ValueError):
+        what = "matching roles"
+    tg(token, "sendMessage", chat_id=chat, text=f"✅ Job alerts are connected. New {what} will arrive here.")
     print("Sent a test message to your Telegram.")
 
     for name, value in (("TELEGRAM_BOT_TOKEN", token), ("TELEGRAM_CHAT_ID", str(chat))):

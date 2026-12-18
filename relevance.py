@@ -26,7 +26,7 @@ SDE = re.compile(
     r"\b(software|developer|programmer|sde|sdet|swe|full[- ]?stack|back[- ]?end|front[- ]?end|web|mobile|android|ios|"
     r"mts|amts|member of (?:the )?technical staff|technologist|machine learning|ml|ai|data engineer|devops|"
     r"site reliability|sre|platform engineer|infrastructure engineer|cloud engineer|systems? engineer|system software|"
-    r"embedded|firmware|fpga|quant(?:itative)? developer|application engineer|applications? developer|"
+    r"embedded|firmware|fpga|quant(?:itative)? developer|applications? engineer|applications? developer|"
     r"engineering intern|technology intern|tech intern|technology analyst|engineering analyst|graduate engineer|"
     r"associate engineer|engineer(?:ing)? trainee|graduate trainee|new grad|programmer analyst|c\+\+|java|python|golang|rust)\b"
     r"|\bengineer\s*[-–,]?\s*(?:i|1)\b|\banalyst\b.*\b(?:engineering|technology|software)\b|\b(?:engineering|technology)\b.*\banalyst\b",
@@ -133,15 +133,26 @@ def cgpa_cutoff(text):
     return best
 
 
-def check_description(text, level):
-    """Return (keep, tags) from the posting's description."""
+# Titles that are new-graduate roles by name, whatever their qualifications text says.
+NEW_GRAD = re.compile(r"\b(university grad\w*|new ?grads?|fresher|freshers|campus|2027 (?:batch|grad\w*))\b", re.I)
+
+
+def check_description(text, level, max_years=None, title=""):
+    """Return (keep, tags) from the posting's description.
+
+    max_years: when set (the "focus" block in companies.json), drop any role that asks for more
+    years of experience than this, unless its title names it a new-graduate role. When not set,
+    drop roles asking 3+ years unless the title marks them entry-level."""
     text = plain_text(text)
     tags = []
     if not text:
         return True, tags
     yrs = min_years(text)
     if yrs is not None:
-        if yrs >= 3 and level != "entry":
+        if max_years is not None:
+            if yrs > max_years and not NEW_GRAD.search(title or ""):
+                return False, [f"asks {yrs}+ yr" + ("s" if yrs > 1 else "")]
+        elif yrs >= 3 and level != "entry":
             return False, [f"asks {yrs}+ yrs"]
         if yrs >= 1:
             tags.append(f"asks {yrs}+ yr" + ("s" if yrs > 1 else ""))

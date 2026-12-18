@@ -1,5 +1,6 @@
 """Job watcher: reads every board in companies.json, finds new fresher SDE roles in India
-and sends each one to Telegram.
+and sends each one to Telegram. A "focus" block in companies.json narrows it to some
+companies, a title pattern and a cap on the years of experience asked.
 
 Run by GitHub Actions every 5 minutes (see .github/workflows/watch.yml). State lives in
 state/state.json, committed back to the repo after each run, so a job is alerted once.
@@ -61,14 +62,33 @@ def due(s, now):
     return slot % n == zlib.crc32(source_key(s).encode()) % n
 
 
-def watchlist(cfg):
+def watchlist(cfg, srcs, focused):
     """Company names third-party channels match against: the "watchlist" block (with aliases and
-    LinkedIn ids) plus every company that has a board in "sources"."""
-    watch = {k: dict(v) for k, v in (cfg.get("watchlist") or {}).items()}
-    for s in cfg["sources"]:
-        if s["type"] != "channel":
-            watch.setdefault(s["company"], {})
+    LinkedIn ids) plus every company that has a board in `srcs`. With a focus, only the
+    companies whose boards are kept."""
+    boards = {s["company"] for s in srcs if s["type"] != "channel"}
+    watch = {k: dict(v) for k, v in (cfg.get("watchlist") or {}).items() if not focused or k in boards}
+    for name in boards:
+        watch.setdefault(name, {})
     return watch
+
+
+def make_match(focus):
+    """classify() plus the focus block's title pattern. Hiring challenges skip the title pattern,
+    since they don't name a role. A board that reports its own level ("entry") overrides the
+    level guessed from the title."""
+    titles = re.compile(focus["titles"], re.I) if focus.get("titles") else None
+
+    def match(s, j):
+        c = relevance.classify(j["title"], j.get("location", ""), s.get("india_only"), s.get("relaxed"))
+        if not c:
+            return None
+        if titles and c["kind"] != "challenge" and not titles.search(j["title"]):
+            return None
+        if j.get("level") == "entry":
+            c["level"] = "entry"
+        return c
+    return match
 
 
 def read_source(s, watch):
@@ -126,7 +146,13 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
 
     cfg = json.loads((HERE / "companies.json").read_text(encoding="utf-8"))
-    srcs = [s for s in cfg["sources"] if not s.get("off")]
+    focus = cfg.get("focus") or {}
+    keep = {n.lower() for n in focus.get("sources") or []}
+    configured = [s for s in cfg["sources"] if not keep or s["company"].lower() in keep]
+    srcs = [s for s in configured if not s.get("off")]
+    match = make_match(focus)
+    max_years = focus.get("max_years")
+    label = focus.get("label") or "fresher SDE roles in India"
     now = datetime.now(timezone.utc)
     today = now.astimezone(IST).strftime("%Y-%m-%d")
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -142,19 +168,34 @@ def main():
     st_sources = state.setdefault("sources", {})
     st_jobs = state.setdefault("jobs", {})
 
+    # Sources left out (removed, or outside the focus) lose their state before anything is
+    # sent: their unsent alerts are dropped, and if they come back their first read is a
+    # silent baseline instead of a flood of old roles.
+    if not args.only:
+        live_keys = {source_key(s) for s in configured}
+        for k in list(st_sources):
+            if k not in live_keys:
+                del st_sources[k]
+        for jid in list(st_jobs):
+            if st_jobs[jid]["src"] not in live_keys:
+                del st_jobs[jid]
+
     # --- read every due board, with an overall deadline. Company boards are handled before
     # third-party channels so a channel's copy of a job seen on the company board is skipped.
-    results = read_all(srcs, watchlist(cfg))
+    results = read_all(srcs, watchlist(cfg, configured, bool(keep)))
     results.sort(key=lambda r: r[0]["type"] == "channel")
 
     if args.only:
         for s, jobs, err in results:
             print(f"== {s['company']} ({s['type']}): {err or f'{len(jobs)} postings read'}")
             for j in jobs or []:
-                c = relevance.classify(j["title"], j.get("location", ""), s.get("india_only"), s.get("relaxed"))
+                c = match(s, j)
                 if c:
+                    keep_it, tags = relevance.check_description(j.get("text") or "", c["level"], max_years, j["title"])
                     who = f"{j['company']}: " if j.get("company") else ""
-                    print(f"   + {who}{j['title']} | {j.get('location', '')[:60]} | {c['kind']}/{c['level']} | {j['url']}")
+                    note = ("" if keep_it else "DROPPED, ") + "; ".join(tags)
+                    print(f"   + {who}{j['title']} | {j.get('location', '')[:60]} | {c['kind']}/{c['level']}"
+                          f"{' | ' + note if note else ''} | {j['url']}")
         sys.stdout.flush()
         os._exit(0)
 
@@ -184,7 +225,7 @@ def main():
 
         seen_now = set()
         for j in jobs:
-            c = relevance.classify(j["title"], j.get("location", ""), s.get("india_only"), s.get("relaxed"))
+            c = match(s, j)
             if not c:
                 continue
             company = j.get("company") or s["company"]
@@ -219,11 +260,11 @@ def main():
                 if rec["src"] == key and rec.get("open") and jid not in seen_now:
                     rec["open"], rec["cl"] = False, today
 
-    # --- read descriptions of the new matches; drop the ones that want 3+ years
+    # --- read descriptions of the new matches; drop the ones that want too many years
     def check(item):
         s, j, jid, rec = item
         text = sources.describe(s, j) if s["type"] not in ("custom", "channel") else (j.get("text") or "")
-        return item, relevance.check_description(text, rec["lv"])
+        return item, relevance.check_description(text, rec["lv"], max_years, rec["t"])
 
     for (s, j, jid, rec), (keep, tags) in ThreadPoolExecutor(8).map(check, new_alerts[:DESCRIBE_MAX]):
         rec["tags"] = tags + (j.get("tags") or [])
@@ -247,7 +288,7 @@ def main():
                 if mark_sent:
                     rec["st"] = "sent"
         else:
-            head = f"🆕 <b>{len(pending)} new fresher SDE roles in India</b>"
+            head = f"🆕 <b>{len(pending)} new {html.escape(label)}</b>"
             for i, msg in enumerate(telegram.chunks([head] + [fmt_job(rec) for _, rec in pending])):
                 send(msg, silent=i > 0)
             for jid, rec in pending:
@@ -256,22 +297,11 @@ def main():
     except Exception as e:  # unsent jobs stay pending and go out next run
         print(f"Telegram send failed: {type(e).__name__}: {e}")
 
-    # --- daily heartbeat after 09:00 IST
-    ist_now = now.astimezone(IST)
-    if state.get("beat") != today and ist_now.hour >= 9 and live:
-        day_ago = (now - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        recent = sum(1 for r in st_jobs.values() if r.get("st") == "sent" and r["fs"] >= day_ago)
-        failing = sorted(k.split("|")[0] for k, v in st_sources.items() if v.get("fail_since"))
-        open_n = sum(1 for r in st_jobs.values() if r.get("open") and r.get("st") in ("sent", "baseline"))
-        msg = (f"☀️ Daily check: watching {len(cfg['sources'])} sources. {recent} new role(s) alerted in the last 24 h; "
-               f"{open_n} matching roles open now.")
-        if failing:
-            msg += f"\nNot readable right now: {html.escape(', '.join(failing))}."
-        try:
-            send(msg, silent=True)
-            state["beat"] = today
-        except Exception as e:
-            print(f"Heartbeat failed: {e}")
+    # --- one state change a day, so the workflow commits and GitHub sees the repo as active
+    # (it turns off scheduled workflows after 60 days without activity). No message is sent:
+    # Telegram gets only new roles, and a warning if a board can't be read for an hour.
+    if state.get("beat") != today:
+        state["beat"] = today
     if health_notes:
         try:
             for m in telegram.chunks(health_notes, sep="\n"):
@@ -288,14 +318,9 @@ def main():
             rec["open"], rec["cl"] = False, today
         if not rec.get("open") and (rec.get("cl") or rec.get("ls", today)) < forget:
             del st_jobs[jid]
-    live_keys = {source_key(s) for s in cfg["sources"]}
-    for k in list(st_sources):
-        if k not in live_keys:
-            del st_sources[k]
-
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    write_open_jobs(st_jobs, now)
+    write_open_jobs(st_jobs, now, label)
 
     ok = sum(1 for _, _, e in results if not e)
     print(f"{stamp}: read {ok}/{len(results)} sources; {len(new_alerts)} new match(es); "
@@ -307,11 +332,11 @@ def main():
     os._exit(0)  # don't wait for boards that never answered
 
 
-def write_open_jobs(st_jobs, now):
+def write_open_jobs(st_jobs, now, label):
     rows = sorted((r for r in st_jobs.values() if r.get("open") and r.get("st") in ("sent", "baseline")),
                   key=lambda r: (r["fs"], r["c"]), reverse=True)
     out = [
-        "# Open fresher SDE roles in India",
+        f"# Open {label}",
         "",
         f"Updated {now.astimezone(IST):%d %b %Y, %H:%M} IST: {len(rows)} roles at {len({r['c'] for r in rows})} companies. "
         "\"First seen\" is when the watcher first found the posting; roles present when a board was first added show that date.",

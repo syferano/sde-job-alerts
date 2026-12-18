@@ -2,10 +2,11 @@ name: Watch job boards
 
 on:
   schedule:
-    # Every 5 minutes, off the hour marks GitHub is busiest at. GitHub can start scheduled
-    # runs a few minutes late, and drops some when it is overloaded. What is read and sent
-    # is set in companies.json (now Google only: see "focus").
-    - cron: "2-59/5 * * * *"
+    # Every 5 minutes. GitHub can start scheduled runs late, and drops some when it is
+    # overloaded. The plain */5 form replaced "2-59/5" on 18 Dec 2026, after the schedule
+    # hadn't fired once in its first 5 hours. What is read and sent is set in companies.json
+    # (now Google only: see "focus").
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:

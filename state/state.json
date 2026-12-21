@@ -1,6 +1,23 @@
 {
  "beat": "2026-12-21",
  "jobs": {
+  "Apple|custom#200690088-1052": {
+   "c": "Apple",
+   "fs": "2026-12-21T15:10:12Z",
+   "k": "full-time",
+   "l": "Hyderabad, India",
+   "ls": "2026-12-21",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-21",
+   "src": "Apple|custom",
+   "st": "skip",
+   "t": "Software Development Engineer - Test",
+   "tags": [
+    "asks 4+ yrs"
+   ],
+   "u": "https://jobs.apple.com/en-in/details/200690088/software-development-engineer-test"
+  },
   "Apple|custom#200698736-1052": {
    "c": "Apple",
    "fs": "2026-12-18T18:58:52Z",
@@ -86,12 +103,13 @@
   },
   "Google|custom#142947946210435782": {
    "c": "Google",
+   "cl": "2026-12-21",
    "fs": "2026-12-18T16:23:10Z",
    "k": "full-time",
    "l": "Hyderabad, Telangana, India",
    "ls": "2026-12-21",
    "lv": "entry",
-   "open": true,
+   "open": false,
    "p": "2026-12-11",
    "src": "Google|custom",
    "st": "skip",

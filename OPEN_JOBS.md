@@ -1,6 +1,6 @@
 # Open fresher SDE roles in India at Google, Apple, Adobe, Atlassian, Stripe and Databricks
 
-Updated 21 Dec 2026, 02:50 IST: 1 roles at 1 companies. "First seen" is when the watcher first found the posting; roles present when a board was first added show that date.
+Updated 21 Dec 2026, 06:01 IST: 1 roles at 1 companies. "First seen" is when the watcher first found the posting; roles present when a board was first added show that date.
 
 | First seen | Company | Role | Location | Type |
 |---|---|---|---|---|

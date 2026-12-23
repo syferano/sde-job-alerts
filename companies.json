@@ -6,6 +6,9 @@
     "sources": ["Google", "Apple", "Adobe", "Atlassian", "Stripe", "Databricks", "Unstop", "HackerEarth"],
     "titles": "\\b(software engineer(?:ing)?|software developer|software development engineer|swe|sde|member of (?:the )?technical staff|a?mts|site reliability engineer|sre|applications? engineer(?:ing)?|machine learning engineer|ml engineer|university grad\\w*|new ?grads?)\\b",
     "max_years": 0,
+    "new_grad_only": true,
+    "grad_year": 2027,
+    "_new_grad_only": "Added 23 Dec 2026, when the user asked that every alert be a fresh-graduate SDE role. A role is sent only with a positive sign it is for new graduates: an entry-level title (new grad, graduate, university, early career, junior, SDE-1, Engineer I ...), Google's own Early level, or new-grad wording in the description (new grad, recent graduate, fresher, entry-level, 0-1 years, class of 2027 ...). A description that names graduating years without 2027 drops the role. Internships are left out unless the title also says full-time, FTE or PPO. Hiring challenges are still sent.",
     "send_first_read": true,
     "_send_first_read": "A board added to 'sources' above sends the matching roles it already has open (after the experience check) on its first read, instead of recording them silently. Safe only while the filter is this strict.",
     "label": "fresher SDE roles in India at Google, Apple, Adobe, Atlassian, Stripe and Databricks"

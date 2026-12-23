@@ -137,17 +137,51 @@ def cgpa_cutoff(text):
 # Titles that are new-graduate roles by name, whatever their qualifications text says.
 NEW_GRAD = re.compile(r"\b(university grad\w*|new ?grads?|fresher|freshers|campus|2027 (?:batch|grad\w*))\b", re.I)
 
+# Description wording that says a role is open to new graduates.
+NEW_GRAD_TEXT = re.compile(
+    r"\b(new[- ]?grad\w*|recent (?:college |university )?grad\w*|university grad\w*|fresh(?:ers?| grad\w*)|"
+    r"entry[- ]level|early[- ]career|campus hires?|graduating (?:in|by|between|from|students?)|class of 20\d\d|"
+    r"20\d\d (?:batch|grad\w*|pass[- ]?outs?)|final[- ]year students?|"
+    r"no (?:prior |previous |professional |work )?experience (?:is )?(?:required|needed))\b"
+    r"|\b0\s*(?:-|–|to)\s*[1-2]\s*(?:years?|yrs?)\b",
+    re.I,
+)
+# Graduating years a posting names: "graduating between Dec 2025 and Aug 2026", "2026 batch".
+GRAD_YEAR = re.compile(
+    r"(?:graduat\w*|batch of|class of|pass(?:ing)?[- ]?outs?|complet\w* (?:your |their |a )?(?:degree|studies))"
+    r"[^.;]{0,60}?\b(20\d\d)\b((?:[^.;]{0,25}?\b20\d\d\b)*)"
+    r"|\b(20\d\d)\s*(?:batch|grad\w*|pass[- ]?outs?)",
+    re.I,
+)
 
-def check_description(text, level, max_years=None, title=""):
+
+def grad_years(text):
+    """Graduating years the posting names, e.g. {2026}; empty when it names none."""
+    years = set()
+    for m in GRAD_YEAR.finditer(text):
+        years.update(int(y) for y in re.findall(r"20\d\d", m.group(0)))
+    return {y for y in years if 2020 <= y <= 2035}
+
+
+def check_description(text, level, max_years=None, title="", new_grad_only=False, grad_year=None):
     """Return (keep, tags) from the posting's description.
 
     max_years: when set (the "focus" block in companies.json), drop any role that asks for more
     years of experience than this, unless its title names it a new-graduate role. When not set,
-    drop roles asking 3+ years unless the title marks them entry-level."""
+    drop roles asking 3+ years unless the title marks them entry-level.
+    new_grad_only: keep a role only with positive signs it is for new graduates: an entry-level
+    title or board level, or new-grad wording in the description.
+    grad_year: drop a role whose description names graduating years that leave this one out."""
     text = plain_text(text)
     tags = []
+    if new_grad_only and level != "entry" and not NEW_GRAD_TEXT.search(text):
+        return False, ["no sign it is for new graduates"]
     if not text:
         return True, tags
+    if grad_year:
+        years = grad_years(text)
+        if years and grad_year not in years:
+            return False, ["for " + "/".join(str(y) for y in sorted(years)) + " graduates"]
     yrs = min_years(text)
     if yrs is not None:
         if max_years is not None:

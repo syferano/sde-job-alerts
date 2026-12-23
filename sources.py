@@ -421,5 +421,24 @@ def describe(s, job):
             desc = d.get("description")
             return json.dumps(desc) if isinstance(desc, (dict, list)) else (desc or "")
     except Exception:
-        pass  # the alert still goes out, just without requirement tags
+        return None  # unreadable this time; the watcher decides whether to retry
     return ""
+
+
+def direct_url(s, job):
+    """The job's own page. Greenhouse gives company links like stripe.com/jobs/search?gh_jid=N, which
+    redirect to the job only while it's open; following the redirect once gives the job page
+    itself (stripe.com/careers/listing/<title>/N). Other readers already give the job page."""
+    url = job["url"]
+    if s["type"] != "greenhouse":
+        return url
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            final = r.geturl()
+        path = urllib.parse.urlsplit(final).path
+        if str(job["id"]) in path:
+            return urllib.parse.urlunsplit(urllib.parse.urlsplit(final)._replace(query="", fragment=""))
+    except Exception:
+        pass
+    return url

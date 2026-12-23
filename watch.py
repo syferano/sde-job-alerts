@@ -78,12 +78,15 @@ def make_match(focus):
     since they don't name a role. A board that reports its own level ("entry") overrides the
     level guessed from the title."""
     titles = re.compile(focus["titles"], re.I) if focus.get("titles") else None
+    full_time = focus.get("new_grad_only")   # internships out, unless they lead to the full-time job
 
     def match(s, j):
         c = relevance.classify(j["title"], j.get("location", ""), s.get("india_only"), s.get("relaxed"))
         if not c:
             return None
         if titles and c["kind"] != "challenge" and not titles.search(j["title"]):
+            return None
+        if full_time and c["kind"] == "intern" and not re.search(r"\b(full[- ]?time|fte|ppo)\b", j["title"], re.I):
             return None
         if j.get("level") == "entry":
             c["level"] = "entry"
@@ -103,7 +106,7 @@ def read_source(s, watch):
 def describe(s, j):
     """A posting's description, read only for new matches: from the board's reader for standard
     boards, from <fn>_describe in custom.py where one exists (e.g. apple_describe), else whatever
-    text the reader already gave."""
+    text the reader already gave. None when the description couldn't be fetched."""
     if s["type"] == "channel":
         return j.get("text") or ""
     if s["type"] == "custom":
@@ -112,8 +115,8 @@ def describe(s, j):
             return j.get("text") or ""
         try:
             return fn(j)
-        except Exception:  # noqa: BLE001 - the alert still goes out, just without requirement tags
-            return ""
+        except Exception:  # noqa: BLE001 - reported as None; the caller decides
+            return None
     return sources.describe(s, j)
 
 
@@ -170,6 +173,7 @@ def main():
     match = make_match(focus)
     max_years = focus.get("max_years")
     send_first = bool(focus.get("send_first_read"))   # a new board's open matches are sent, not baselined
+    rules = {"new_grad_only": bool(focus.get("new_grad_only")), "grad_year": focus.get("grad_year")}
     label = focus.get("label") or "fresher SDE roles in India"
     now = datetime.now(timezone.utc)
     today = now.astimezone(IST).strftime("%Y-%m-%d")
@@ -209,11 +213,13 @@ def main():
             for j in jobs or []:
                 c = match(s, j)
                 if c:
-                    keep_it, tags = relevance.check_description(describe(s, j), c["level"], max_years, j["title"])
+                    text = describe(s, j)
+                    keep_it, tags = relevance.check_description(text or "", c["level"], max_years, j["title"], **rules)
                     who = f"{j['company']}: " if j.get("company") else ""
-                    note = ("" if keep_it else "DROPPED, ") + "; ".join(tags)
+                    note = ("" if keep_it else "DROPPED, ") + "; ".join(tags) + (" (description unreadable)" if text is None else "")
+                    url = sources.direct_url(s, j) if keep_it else j["url"]
                     print(f"   + {who}{j['title']} | {j.get('location', '')[:60]} | {c['kind']}/{c['level']}"
-                          f"{' | ' + note if note else ''} | {j['url']}")
+                          f"{' | ' + note if note else ''} | {url}")
         sys.stdout.flush()
         os._exit(0)
 
@@ -278,13 +284,25 @@ def main():
                 if rec["src"] == key and rec.get("open") and jid not in seen_now:
                     rec["open"], rec["cl"] = False, today
 
-    # --- read descriptions of the new matches; drop the ones that want too many years
+    # --- read descriptions of the new matches; drop the ones that want too many years or aren't
+    # for new graduates. A match is never sent unchecked: past DESCRIBE_MAX, or when its
+    # description can't be fetched and the decision rests on it, it is forgotten here and
+    # comes back as new in the next run.
     def check(item):
         s, j, jid, rec = item
-        return item, relevance.check_description(describe(s, j), rec["lv"], max_years, rec["t"])
+        text = describe(s, j)
+        keep, tags = relevance.check_description(text or "", rec["lv"], max_years, rec["t"], **rules)
+        return item, text, keep, tags, (sources.direct_url(s, j) if keep else None)
 
-    for (s, j, jid, rec), (keep, tags) in ThreadPoolExecutor(8).map(check, new_alerts[:DESCRIBE_MAX]):
+    for _, _, jid, _ in new_alerts[DESCRIBE_MAX:]:
+        del st_jobs[jid]
+    for (s, j, jid, rec), text, keep, tags, url in ThreadPoolExecutor(8).map(check, new_alerts[:DESCRIBE_MAX]):
+        if text is None and not keep:
+            del st_jobs[jid]
+            continue
         rec["tags"] = tags + (j.get("tags") or [])
+        if url:
+            rec["u"] = url
         if not keep:
             rec["st"] = "skip"
 

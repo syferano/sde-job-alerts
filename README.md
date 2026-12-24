@@ -59,6 +59,7 @@ Not covered:
 - **Naukri, Indeed, Foundit, Instahyre, Hirist, Wellfound:** they need a login or captcha, or block scripts.
 - **Eternal (Zomato, Blinkit):** hires only through employee referrals.
 - **Ebullient Securities:** publishes no job list.
+- **Wayfair, on GitHub:** its job board answers GitHub's servers with "429 Too Many Requests" (every run since 18 Dec 2026), and its Avature site has no public list. It's read only when the watcher runs on your own machine. It's marked quiet, so it sends no warnings.
 - **JPMorgan Chase:** its careers server was in an Oracle outage when this was set up. It's configured and starts working when the server is back.
 
 ## How fast

@@ -1,6 +1,6 @@
 # Open fresher SDE roles in India at Google and 24 other companies
 
-Updated 25 Dec 2026, 00:41 IST: 0 roles at 0 companies. "First seen" is when the watcher first found the posting; roles present when a board was first added show that date.
+Updated 25 Dec 2026, 00:47 IST: 0 roles at 0 companies. "First seen" is when the watcher first found the posting; roles present when a board was first added show that date.
 
 | First seen | Company | Role | Location | Type |
 |---|---|---|---|---|

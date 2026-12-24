@@ -622,6 +622,8 @@
    "init": "2026-12-18T18:58:52Z"
   },
   "Atlassian|atlassian": {
+   "err": "ValueError: no job rows parsed from the all-jobs page",
+   "fail_since": "2026-12-24T17:16:56Z",
    "init": "2026-12-18T18:58:52Z"
   },
   "CRED|lever": {

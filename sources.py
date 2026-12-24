@@ -325,14 +325,51 @@ def turbohire(s):
             except (ValueError, AttributeError):
                 loc = j.get("Location") or ""
             out.append({"id": j["JobId"], "title": (j.get("JobTitle") or "").strip(), "location": loc or "India",
-                        "url": f"{origin}/job/publicjobs/{j.get('JobIdObfuscated')}", "posted": (j.get("PublishedDate") or "")[:10]})
+                        "url": f"{origin}/job/publicjobs/{j.get('JobIdObfuscated')}", "posted": (j.get("PublishedDate") or "")[:10],
+                        "text": _turbohire_years(j.get("Experience")) + " " + (j.get("JobDescV2") or "")})
     return done(out, partial=len(ids) >= 200)
 
 
+def _turbohire_years(exp):
+    """TurboHire's experience field ({"MinExp": 0, "MaxExp": 1}) as text the description check reads."""
+    if isinstance(exp, str):
+        try:
+            exp = json.loads(exp)
+        except ValueError:
+            return ""
+    lo, hi = (exp or {}).get("MinExp"), (exp or {}).get("MaxExp")
+    if not isinstance(lo, (int, float)):
+        return ""
+    lo = int(lo)
+    if isinstance(hi, (int, float)) and hi >= lo:
+        return f"Requires {lo} to {int(hi)} years of experience."
+    return f"Requires {lo}+ years of experience." if lo else ""
+
+
+NEXT_FLIGHT = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
+
+
+def _next_data(url):
+    """The Next.js page data (React flight text) a server-rendered page carries."""
+    page = http(url, raw=True, headers={"Accept": "text/html"})
+    return "".join(json.loads(c) for c in NEXT_FLIGHT.findall(page))
+
+
+def kula_description(url):
+    """A Kula job page's description. The page data holds "job_description":"$1e", a reference to
+    a text chunk written as 1e:T<length in UTF-8 bytes in hex>,<html>."""
+    data = _next_data(url)
+    ref = re.search(r'"job_description":"\$([0-9a-f]+)"', data)
+    chunk = ref and re.search(r"(?:^|\n)" + ref.group(1) + r":T([0-9a-f]+),", data)
+    if not chunk:
+        raise ValueError("description not found in the Kula job page")
+    return data[chunk.end():].encode("utf-8")[:int(chunk.group(1), 16)].decode("utf-8", "ignore")
+
+
 def kula(s):
-    """Kula career pages (slice): the job list sits in the Next.js page data."""
-    page = http(f"https://careers.kula.ai/{s['token']}?jobs=true", raw=True, headers={"Accept": "text/html"})
-    text = "".join(json.loads(c) for c in re.findall(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', page))
+    """Kula career pages (slice): the job list sits in the Next.js page data; descriptions only
+    on each job's page (kula_description)."""
+    text = _next_data(f"https://careers.kula.ai/{s['token']}?jobs=true")
     i = text.find('"jobs":[{"id"')
     if i < 0:
         raise ValueError("job list not found in the Kula page")
@@ -416,6 +453,12 @@ def describe(s, job):
             # The job page is server-rendered; its "Your background" list states the years asked.
             page = http(job["url"], raw=True)
             return html_text(re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S | re.I))
+        if kind == "kula":
+            return kula_description(job["url"])
+        if kind == "oracle_hcm":
+            q = f'onlyData=true&expand=all&finder=ById;Id="{job["id"]}",siteNumber={s["site"]}'
+            it = (http(f"https://{s['host']}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?{q}").get("items") or [{}])[0]
+            return " ".join(it.get(k) or "" for k in ("ExternalDescriptionStr", "ExternalResponsibilitiesStr", "ExternalQualificationsStr"))
         if kind == "rippling":
             d = http(f"https://api.rippling.com/platform/api/ats/v1/board/{s['token']}/jobs/{job['id']}")
             desc = d.get("description")

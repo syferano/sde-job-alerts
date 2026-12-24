@@ -94,7 +94,9 @@ def classify(title, location, india_only=False, relaxed=False):
 
 # --- description checks (new matches only) ------------------------------------------
 YEARS_EXP = re.compile(
-    r"(?:minimum|min\.?|at least|atleast)?\s*(\d{1,2})\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*(\d{1,2})\s*)?\+?\s*(?:years?|yrs?)"
+    # Decimals count by their whole part: "1.5 to 2.5 years" asks 1 (not the 5 after the point).
+    r"(?:minimum|min\.?|at least|atleast)?\s*(?<![\d.])(\d{1,2})(?:\.\d+)?\s*(?:\+|plus)?\s*"
+    r"(?:(?:-|–|to)\s*(\d{1,2})(?:\.\d+)?\s*)?\+?\s*(?:years?|yrs?)"
     # up to 5 words between, hyphenated ones too: "3–5 years of hands-on software engineering experience"
     r"(?:\s*(?:of)?\s*(?:[\w/-]+\s+){0,5}?(?:experience|exp\b|industry))",
     re.I,

@@ -1,6 +1,6 @@
 # SDE job alerts
 
-**Now watching six companies: Google (since 18 Dec 2026), plus Apple, Adobe, Atlassian, Stripe and Databricks (since 19 Dec 2026).** Every 5 minutes it reads their careers sites for India, plus Unstop and HackerEarth for their hiring challenges. When a new software engineering role that a 2027 graduate can apply to appears, it sends a Telegram message with the link. Telegram gets nothing else, apart from a warning if a site can't be read for an hour. See [Focus](#focus) for the rules and how to go back to all 95 companies.
+**Now watching 23 companies.** Google since 18 Dec 2026; Apple, Adobe, Atlassian, Stripe and Databricks since 19 Dec 2026. Since 24 Dec 2026, also 17 companies that pay fresher SDEs in India about ₹2L a month in base salary: Rippling, Glean, LinkedIn, Meta, Sprinklr, slice, Navi, Harness, Capital One, Postman, Nutanix, InMobi, CRED, Uber, Goldman Sachs, Wayfair and Meesho. Every run it reads their careers sites for India, plus Unstop and HackerEarth for their hiring challenges. When a new software engineering role that a 2027 graduate can apply to appears, it sends a Telegram message with the link. Telegram gets nothing else, apart from a warning if a site can't be read for an hour. See [Focus](#focus) for the rules and how to go back to all 95 companies.
 
 It runs on GitHub Actions, so nothing needs to stay on at home. The roles open right now are listed in [OPEN_JOBS.md](OPEN_JOBS.md).
 
@@ -49,7 +49,7 @@ There is no daily check-in message.
 The rest are read from their own pages or APIs, in [custom.py](custom.py): Google, Apple, Meta, Amazon, Goldman Sachs, D. E. Shaw, Citadel, Bloomberg, ServiceNow and others.
 
 **Third-party channels**, in [channels.py](channels.py). These are kept only when a watched company posted the role:
-- **LinkedIn:** the public job search, one query across the watched companies' LinkedIn pages for roles posted in the last hour.
+- **LinkedIn search:** the public job search, one query across the watched companies' LinkedIn pages for roles posted in the last hour. (LinkedIn the company is a separate source: its own openings, read from its LinkedIn company page, since its careers site lists jobs only there.)
 - **Unstop:** jobs, internships, hiring challenges, hackathons and competitions.
 - **HackerEarth:** hiring challenges.
 
@@ -63,7 +63,7 @@ Not covered:
 
 ## How fast
 
-GitHub starts scheduled runs every 5 minutes at best, and often a few minutes late. Expect most alerts within 5–15 minutes of a posting going live.
+The workflow asks GitHub for a run every 5 minutes, but GitHub decides when scheduled runs actually start. From 18 to 23 Dec 2026 it started one only every 3 to 7 hours (22 runs in 5 days), so an alert can come hours after a posting goes live. For 5-minute checks, trigger the workflow from an outside scheduler such as cron-job.org, or run it on an always-on machine (below).
 
 LinkedIn often refuses scripted requests. If GitHub's servers get refused for good, LinkedIn simply stays quiet, and the company sites still cover those companies.
 
@@ -86,9 +86,9 @@ For faster checks, run the watcher on any always-on machine. Use a loop such as 
 
 ## Focus
 
-The `focus` block at the top of companies.json narrows the watcher. It now holds Google, Apple, Adobe, Atlassian, Stripe and Databricks:
+The `focus` block at the top of companies.json narrows the watcher. It now holds 23 companies: Google, Apple, Adobe, Atlassian, Stripe and Databricks, and since 24 Dec 2026 seventeen that pay fresher SDEs in India about ₹2L a month in base salary (Rippling, Glean, LinkedIn, Meta, Sprinklr, slice, Navi, Harness, Capital One, Postman, Nutanix, InMobi, CRED, Uber, Goldman Sachs, Wayfair, Meesho). Eternal and Walmart were left out at the user's request.
 
-- **Sources read:** only those named in `sources`: the six companies' own careers sites, Unstop and HackerEarth. The two channels look only for these six. LinkedIn is left out: all six post on their own sites, and LinkedIn's copies carry no level or qualifications, so senior roles would slip through.
+- **Sources read:** only those named in `sources`: these companies' own careers sites, Unstop and HackerEarth. The two channels look only for these companies. The LinkedIn search channel is left out: every one of them posts on its own site, and LinkedIn's copies carry no level or qualifications, so senior roles would slip through.
 - **How each site is read:**
 
   | Company | Site | Requirements read from |
@@ -98,15 +98,29 @@ The `focus` block at the top of companies.json narrows the watcher. It now holds
   | Adobe | Workday `external_experienced`, India, all pages (about 55 jobs) | job description. Adobe's `external_university` site is switched off (it redirects to Workday's outage page) |
   | Atlassian | the all-jobs page (worldwide; India by location) | the job's own page |
   | Stripe, Databricks | Greenhouse, all jobs (worldwide; India by location) | job description |
+  | Glean, Harness, InMobi | Greenhouse, all jobs | job description |
+  | Rippling | Rippling's own board, all jobs | job description (one request per new match) |
+  | Sprinklr, Postman, Capital One | Workday, India | job description |
+  | Meesho, CRED | Lever, all jobs | job description (comes with the list) |
+  | Uber | Oracle Recruiting, India | description, responsibilities and qualifications (one request per new match) |
+  | Navi | TurboHire | job description, plus its experience field turned into "Requires N to M years of experience" |
+  | slice | Kula | the job's own page (the list carries only a pointer to the description) |
+  | Meta | metacareers.com, India | the job page's structured data (description and qualifications) |
+  | LinkedIn | LinkedIn's public job search, its own company page, India | the job's guest page, plus LinkedIn's seniority level ("Entry level" counts as a new-grad sign; the years asked still apply) |
+  | Nutanix | its XML feed of every job | job description (in the feed) |
+  | Wayfair | its job board, India | job description (in the list) |
+  | Goldman Sachs | higher.gs.com, India, newest 50 | job description (in the list). Its campus roles count as entry-level |
 
-- **Title:** must match `titles`: Software Engineer, software developer, Software Development Engineer, SWE/SDE, Member of Technical Staff (MTS/AMTS), Site Reliability Engineer, Applications Engineer, ML engineer, or University Graduate/new grad. That leaves out Data Engineer, Web Solutions Engineer, data-center roles and the like. Senior titles, including "Software Engineer II", stay out as before. Hiring challenges don't need a matching title.
-- **Experience:** with `max_years: 0`, a role whose requirements ask for any years of experience is dropped. The exception is a title that names it a University Graduate, new-grad or 2027 Graduate role. Raise `max_years` to 1 to also get roles asking for a year. A description that can't be fetched lets the role through, so nothing is lost to a network error.
+- **Title:** must match `titles`: Software Engineer, software developer, Software Development Engineer, SWE/SDE, Member of Technical Staff (MTS/AMTS), Site Reliability Engineer, Applications Engineer, ML engineer, University Graduate/new grad, or (since 24 Dec 2026) backend, frontend, full-stack, Android, iOS or mobile engineer/developer. That leaves out Data Engineer, Web Solutions Engineer, data-center roles and the like. Senior titles, including "Software Engineer II", stay out as before. Hiring challenges don't need a matching title.
+- **Experience:** with `max_years: 0`, a role whose requirements ask for any years of experience is dropped. The exception is a title that names it a University Graduate, new-grad or 2027 Graduate role. Raise `max_years` to 1 to also get roles asking for a year. A description that can't be fetched is tried again in the next run.
 - **Graduating year:** titles naming another year (2025, 2026, 2028) are dropped, as before.
 - **New graduates only (`new_grad_only`, since 23 Dec 2026):** a role is sent only with a positive sign it is for new graduates. That can be an entry-level title (new grad, graduate, university, early career, junior, SDE-1, Engineer I …), Google's own Early level, or new-grad wording in the description (new grad, recent graduate, fresher, entry-level, 0–1 years, class of 2027 …). "No years mentioned" is no longer enough. With `grad_year: 2027`, a description that names graduating years without 2027 drops the role. Internships are left out unless the title also says full-time, FTE or PPO; hiring challenges are still sent. A match is never sent unchecked: if its description can't be fetched, it is retried in the next run.
 - **Links:** each alert links to the job's own page. Greenhouse's company links (Stripe's `stripe.com/jobs/search?gh_jid=…`, Databricks' `…/open-positions/job?gh_jid=…`) only redirect to the job while it's open, so the watcher follows that redirect once and sends the page it lands on (`stripe.com/careers/listing/<title>/<id>`). A closed job's page can't be shown, so apply soon after an alert.
 - **First read:** with `send_first_read: true`, a board newly added to the focus sends the matching roles it already has open (after the experience check), instead of recording them silently.
 
 On 18 Dec 2026 Google had 28 Early-level openings in India. One was a software role, Software Engineer, Security/Privacy, and it asks for 1 year of experience, so nothing matched. On 19 Dec 2026 the five new companies had 9 India roles with matching titles. Eight ask for 3 to 8 years and were dropped. One was sent: Stripe's Software Engineer, New Grad (Bangalore).
+
+On 24 Dec 2026, with the 17 new companies, 20 India roles had matching titles and none were for new graduates: each asked for experience (Goldman Sachs' Analyst role 1.5 to 2.5 years, LinkedIn's and Postman's 2+, Rippling's 3+, Glean's 6+, Meta's 8+ …) or said nothing about new graduates. So nothing was sent; the next new-grad posting at any of the 23 will be.
 
 **Go back to all companies:** delete the `focus` block. Boards outside the focus lose their saved state while it's on, so their first read afterwards is a silent baseline, not a flood of old roles.
 

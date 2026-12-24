@@ -2,16 +2,20 @@
   "_note": "What the watcher reads. 'sources': one entry per job board; type picks the reader in sources.py ('custom' = a function in custom.py, 'channel' = a third-party site in channels.py). india_only: the board is already limited to India, so the location text isn't checked. every: minutes between reads (default 5). group: sources in one group are read one after another (sites that refuse bursts). off: true skips a source. 'watchlist': the companies third-party channels look for, with other names they post under and their LinkedIn company ids; every company with a board below is also looked for. Endpoints checked 18 Dec 2026.",
 
   "focus": {
-    "_note": "Set 18 Dec 2026 (Google); Apple, Adobe, Atlassian, Stripe and Databricks added 19 Dec 2026. Software engineering roles a 2027 graduate can apply to. While this block is here, only the 'sources' named in it are read, channels look only for those companies, a role's title must match 'titles' (hiring challenges excepted), and a role whose description asks for more than 'max_years' years of experience is dropped unless its title names it a university-graduate or new-grad role. LinkedIn is left out: every one of these companies posts on its own site, and LinkedIn's copies carry no level or qualifications, so senior roles would slip through. Delete this block to watch every source below again; their first read is then a silent baseline.",
-    "sources": ["Google", "Apple", "Adobe", "Atlassian", "Stripe", "Databricks", "Unstop", "HackerEarth"],
-    "titles": "\\b(software engineer(?:ing)?|software developer|software development engineer|swe|sde|member of (?:the )?technical staff|a?mts|site reliability engineer|sre|applications? engineer(?:ing)?|machine learning engineer|ml engineer|university grad\\w*|new ?grads?)\\b",
+    "_note": "Set 18 Dec 2026 (Google); Apple, Adobe, Atlassian, Stripe and Databricks added 19 Dec 2026; on 24 Dec 2026 seventeen companies that pay fresher SDEs in India about Rs 2L a month in base salary (Rippling, Glean, LinkedIn, Meta, Sprinklr, slice, Navi, Harness, Capital One, Postman, Nutanix, InMobi, CRED, Uber, Goldman Sachs, Wayfair, Meesho; the user asked that Eternal and Walmart not be added). Software engineering roles a 2027 graduate can apply to. While this block is here, only the 'sources' named in it are read, channels look only for those companies, a role's title must match 'titles' (hiring challenges excepted), and a role whose description asks for more than 'max_years' years of experience is dropped unless its title names it a university-graduate or new-grad role. The 'LinkedIn search' channel is left out: every one of these companies posts on its own site, and LinkedIn's copies carry no level or qualifications, so senior roles would slip through. ('LinkedIn' here is LinkedIn the company, read from its own company page.) Delete this block to watch every source below again; their first read is then a silent baseline.",
+    "sources": ["Google", "Apple", "Adobe", "Atlassian", "Stripe", "Databricks",
+                "Rippling", "Glean", "LinkedIn", "Meta", "Sprinklr", "slice", "Navi", "Harness", "Capital One",
+                "Postman", "Nutanix", "InMobi", "CRED", "Uber", "Goldman Sachs", "Wayfair", "Meesho",
+                "Unstop", "HackerEarth"],
+    "titles": "\\b(software engineer(?:ing)?|software developer|software development engineer|swe|sde|member of (?:the )?technical staff|a?mts|site reliability engineer|sre|applications? engineer(?:ing)?|machine learning engineer|ml engineer|university grad\\w*|new ?grads?|(?:back[- ]?end|front[- ]?end|full[- ]?stack|android|ios|mobile) (?:engineer|developer))\\b",
+    "_titles": "Backend, frontend, full-stack, Android, iOS and mobile engineer/developer titles added 24 Dec 2026: Uber, Navi, CRED and others name SDE roles that way.",
     "max_years": 0,
     "new_grad_only": true,
     "grad_year": 2027,
     "_new_grad_only": "Added 23 Dec 2026, when the user asked that every alert be a fresh-graduate SDE role. A role is sent only with a positive sign it is for new graduates: an entry-level title (new grad, graduate, university, early career, junior, SDE-1, Engineer I ...), Google's own Early level, or new-grad wording in the description (new grad, recent graduate, fresher, entry-level, 0-1 years, class of 2027 ...). A description that names graduating years without 2027 drops the role. Internships are left out unless the title also says full-time, FTE or PPO. Hiring challenges are still sent.",
     "send_first_read": true,
     "_send_first_read": "A board added to 'sources' above sends the matching roles it already has open (after the experience check) on its first read, instead of recording them silently. Safe only while the filter is this strict.",
-    "label": "fresher SDE roles in India at Google, Apple, Adobe, Atlassian, Stripe and Databricks"
+    "label": "fresher SDE roles in India at Google and 22 other companies"
   },
 
   "watchlist": {
@@ -96,6 +100,7 @@
     {"company": "Google", "type": "custom", "fn": "google", "india_only": true},
     {"company": "Apple", "type": "custom", "fn": "apple", "india_only": true},
     {"company": "Meta", "type": "custom", "fn": "meta", "india_only": true},
+    {"company": "LinkedIn", "type": "custom", "fn": "linkedin", "india_only": true, "quiet": true},
     {"company": "Amazon", "type": "amazon", "india_only": true,
      "searches": [[["category[]", "software-development"]], [["base_query", "intern"]], [["base_query", "university"]]]},
     {"company": "Atlassian", "type": "atlassian"},
@@ -187,7 +192,7 @@
     {"company": "BNY", "type": "oracle_hcm", "host": "eofe.fa.us2.oraclecloud.com", "site": "BNY-Careers", "finder": "location=India",
      "job_url": "https://eofe.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/BNY-Careers/job/{id}"},
 
-    {"company": "LinkedIn", "type": "channel", "fn": "linkedin", "via": "LinkedIn", "india_only": true, "quiet": true},
+    {"company": "LinkedIn search", "type": "channel", "fn": "linkedin", "via": "LinkedIn", "india_only": true, "quiet": true},
     {"company": "Unstop", "type": "channel", "fn": "unstop", "via": "Unstop", "india_only": true, "relaxed": true},
     {"company": "HackerEarth", "type": "channel", "fn": "hackerearth", "via": "HackerEarth", "india_only": true, "relaxed": true, "every": 60}
   ]

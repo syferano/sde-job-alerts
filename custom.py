@@ -12,6 +12,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from http.cookiejar import CookieJar
 
+import channels
 from sources import UA, done, http, s_date
 
 PAGE_HEADERS = {
@@ -159,6 +160,52 @@ def meta():
                  for j in jobs if any("India" in l for l in j.get("locations") or [])])
 
 
+def meta_describe(job):
+    """The job page's schema.org JobPosting block: description, qualifications, responsibilities."""
+    page = http(job["url"], raw=True, headers=PAGE_HEADERS)
+    for block in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', page, re.S):
+        d = json.loads(block)
+        if d.get("@type") == "JobPosting":
+            parts = [d.get(k) for k in ("description", "qualifications", "responsibilities", "experienceRequirements")]
+            return " ".join(p if isinstance(p, str) else json.dumps(p) for p in parts if p)
+    raise ValueError("no JobPosting block on the job page")
+
+
+LINKEDIN_ID = "1337"   # LinkedIn's own company page; its careers site lists jobs only on linkedin.com
+
+
+def linkedin():
+    """LinkedIn's own openings in India, from LinkedIn's public job search filtered to its own
+    company page, newest first (about 16 in Dec 2026, so two pages)."""
+    b = {"left": 8}
+    out = {}
+    for page in range(6):
+        q = {"keywords": "", "location": "India", "f_C": LINKEDIN_ID, "sortBy": "DD", "start": page * 10}
+        try:
+            cards = channels._li_cards(channels._li_get(channels.LI_SEARCH + urllib.parse.urlencode(q), b))
+        except RuntimeError:
+            if page == 0:
+                raise
+            break
+        for c in cards:
+            if c.pop("company", "").lower() == "linkedin":
+                out[c["id"]] = c
+        if len(cards) < 10:
+            break
+    return done(list(out.values()), partial=True)
+
+
+def linkedin_describe(job):
+    """The job's guest page: its description plus LinkedIn's seniority level ("Entry level" ...)."""
+    page = channels._li_get(f"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/{job['id']}", {"left": 4})
+    desc = re.search(r'show-more-less-html__markup[^>]*>(.*?)</div>', page, re.S)
+    if not desc:
+        raise ValueError("no description on the job page")
+    crit = dict(re.findall(r'description__job-criteria-subheader">\s*(.*?)\s*</h3>\s*<span[^>]*>\s*(.*?)\s*</span>', page, re.S))
+    level = html.unescape(crit.get("Seniority level", "")).strip()
+    return (f"Seniority level: {level}. " if level else "") + desc.group(1)
+
+
 def nutanix():
     """careers.nutanix.com publishes every open job in one XML feed."""
     root = ET.fromstring(http("https://careers.nutanix.com/en/jobs/xml/?rss=true", raw=True,
@@ -173,7 +220,7 @@ def nutanix():
             continue
         out.append({"id": g("apijobid") or g("requisitionid"), "title": html.unescape(g("title")),
                     "location": ", ".join(x for x in (g("city"), g("state"), "India") if x),
-                    "url": g("url"), "posted": g("date")[:10]})
+                    "url": g("url"), "posted": g("date")[:10], "text": g("description")})
     return done(out)
 
 
@@ -192,7 +239,8 @@ def wayfair():
         loc = j.get("location") or {}
         out.append({"id": str(j["id"]), "title": (j.get("title") or "").strip(),
                     "location": loc.get("name") or ", ".join(x for x in (loc.get("city"), loc.get("country")) if x) or "India",
-                    "url": f"https://www.wayfair.com/careers/jobs/{j['id']}", "posted": (j.get("createdDate") or "")[:10]})
+                    "url": f"https://www.wayfair.com/careers/jobs/{j['id']}", "posted": (j.get("createdDate") or "")[:10],
+                    "text": " ".join(j.get(k) or "" for k in ("briefDescription", "description"))})
     return done(out)
 
 
@@ -209,7 +257,7 @@ IN_TEXT = re.compile(r"india|bengaluru|bangalore|hyderabad|mumbai|pune|gurugram|
 def goldman_sachs():
     """higher.gs.com GraphQL: the newest 50 roles in India by posting date."""
     q = ("query GetRoles($searchQueryInput: RoleSearchQueryInput!) { roleSearch(searchQueryInput: $searchQueryInput) "
-         "{ totalCount items { roleId jobTitle locations { city state country } externalSource { sourceId } lastPostedDate } } }")
+         "{ totalCount items { roleId jobTitle locations { city state country } externalSource { sourceId } lastPostedDate descriptionHtml } } }")
     v = {"searchQueryInput": {
         "page": {"pageSize": 50, "pageNumber": 0}, "sort": {"sortStrategy": "POSTED_DATE", "sortOrder": "DESC"},
         "filters": [{"filterCategoryType": "LOCATION", "filters": [{"filter": "India", "subFilters": []}]}],
@@ -222,9 +270,13 @@ def goldman_sachs():
     out = []
     for it in rs["items"]:
         sid = (it.get("externalSource") or {}).get("sourceId") or it["roleId"].split("_")[0]
-        out.append({"id": it["roleId"], "title": it["jobTitle"],
-                    "location": "; ".join(", ".join(x for x in (l.get("city"), l.get("country")) if x) for l in it["locations"]),
-                    "url": f"https://higher.gs.com/roles/{sid}", "posted": (it.get("lastPostedDate") or "")[:10]})
+        job = {"id": it["roleId"], "title": it["jobTitle"],
+               "location": "; ".join(", ".join(x for x in (l.get("city"), l.get("country")) if x) for l in it["locations"]),
+               "url": f"https://higher.gs.com/roles/{sid}", "posted": (it.get("lastPostedDate") or "")[:10],
+               "text": it.get("descriptionHtml") or ""}
+        if it["roleId"].endswith("_CAMPUS"):   # GS's campus programme: hires students and new graduates
+            job["level"] = "entry"
+        out.append(job)
     return done(out, partial=rs.get("totalCount", 0) > len(out))
 
 

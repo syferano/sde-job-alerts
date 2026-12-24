@@ -632,6 +632,9 @@
   "Databricks|greenhouse": {
    "init": "2026-12-18T18:58:52Z"
   },
+  "Eternal|custom": {
+   "init": "2026-12-24T08:11:03Z"
+  },
   "Glean|greenhouse": {
    "init": "2026-12-24T07:04:41Z"
   },
@@ -682,6 +685,9 @@
   },
   "Unstop|channel": {
    "init": "2026-12-18T11:05:23Z"
+  },
+  "Walmart Global Tech|workday": {
+   "init": "2026-12-24T08:11:03Z"
   },
   "Wayfair|custom": {
    "err": "HTTPError: HTTP Error 429: Too Many Requests",

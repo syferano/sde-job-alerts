@@ -171,16 +171,15 @@ def meta_describe(job):
     raise ValueError("no JobPosting block on the job page")
 
 
-LINKEDIN_ID = "1337"   # LinkedIn's own company page; its careers site lists jobs only on linkedin.com
+# --- companies whose only job list is their LinkedIn page ----------------------------------
 
-
-def linkedin():
-    """LinkedIn's own openings in India, from LinkedIn's public job search filtered to its own
-    company page, newest first (about 16 in Dec 2026, so two pages)."""
+def _linkedin_pages(ids, pages=6):
+    """Open jobs in India posted from these LinkedIn company pages, through LinkedIn's public job
+    search, newest first. Each card keeps the posting page's name in "company"."""
     b = {"left": 8}
     out = {}
-    for page in range(6):
-        q = {"keywords": "", "location": "India", "f_C": LINKEDIN_ID, "sortBy": "DD", "start": page * 10}
+    for page in range(pages):
+        q = {"keywords": "", "location": "India", "f_C": ",".join(ids), "sortBy": "DD", "start": page * 10}
         try:
             cards = channels._li_cards(channels._li_get(channels.LI_SEARCH + urllib.parse.urlencode(q), b))
         except RuntimeError:
@@ -188,11 +187,36 @@ def linkedin():
                 raise
             break
         for c in cards:
-            if c.pop("company", "").lower() == "linkedin":
-                out[c["id"]] = c
+            out[c["id"]] = c
         if len(cards) < 10:
             break
-    return done(list(out.values()), partial=True)
+    return list(out.values())
+
+
+LINKEDIN_ID = "1337"   # LinkedIn's own company page; its careers site lists jobs only on linkedin.com
+
+
+def linkedin():
+    """LinkedIn's own openings in India (about 16 in Dec 2026, so two pages)."""
+    return done([c for c in _linkedin_pages([LINKEDIN_ID]) if c.pop("company", "").lower() == "linkedin"], partial=True)
+
+
+# Eternal Ltd's pages. eternal.com/careers lists no jobs and links only to LinkedIn; Eternal,
+# Zomato, Blinkit, District and Grofers (Blinkit's old name) had no India jobs on 24 Dec 2026.
+# (linkedin.com/company/blinkit is an unrelated company, Blink Mobile; Blinkit's is letsblinkit.)
+ETERNAL_PAGES = {"105938688": "Eternal", "422813": "Zomato", "80918929": "Blinkit", "105038923": "District",
+                 "3561164": "Grofers"}
+
+
+def eternal():
+    """Eternal's openings in India from its group's LinkedIn pages; the posting brand goes in a tag."""
+    out = []
+    for c in _linkedin_pages(list(ETERNAL_PAGES)):
+        org = c.pop("company", "").strip()
+        if org and org.lower() != "eternal":
+            c["tags"] = [f"posted by {org}"]
+        out.append(c)
+    return done(out, partial=True)
 
 
 def linkedin_describe(job):
@@ -204,6 +228,9 @@ def linkedin_describe(job):
     crit = dict(re.findall(r'description__job-criteria-subheader">\s*(.*?)\s*</h3>\s*<span[^>]*>\s*(.*?)\s*</span>', page, re.S))
     level = html.unescape(crit.get("Seniority level", "")).strip()
     return (f"Seniority level: {level}. " if level else "") + desc.group(1)
+
+
+eternal_describe = linkedin_describe
 
 
 def nutanix():

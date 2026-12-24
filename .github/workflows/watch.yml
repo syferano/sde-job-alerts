@@ -3,9 +3,10 @@ name: Watch job boards
 on:
   schedule:
     # Every 5 minutes. GitHub can start scheduled runs late, and drops some when it is
-    # overloaded. The plain */5 form replaced "2-59/5" on 18 Dec 2026, after the schedule
-    # hadn't fired once in its first 5 hours. What is read and sent is set in companies.json
-    # (now Google only: see "focus").
+    # overloaded: from 18 to 23 Dec 2026 it started one only every 3 to 7 hours. Since
+    # 24 Dec 2026 a timer on the owner's laptop also asks for a run every 5 minutes while
+    # the laptop is on (laptop_timer.py); this schedule covers the night and other times
+    # the laptop is off. What is read and sent is set in companies.json (see "focus").
     - cron: "*/5 * * * *"
   workflow_dispatch:
 

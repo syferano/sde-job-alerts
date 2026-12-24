@@ -1,6 +1,6 @@
 # SDE job alerts
 
-**Now watching 23 companies.** Google since 18 Dec 2026; Apple, Adobe, Atlassian, Stripe and Databricks since 19 Dec 2026. Since 24 Dec 2026, also 17 companies that pay fresher SDEs in India about ₹2L a month in base salary: Rippling, Glean, LinkedIn, Meta, Sprinklr, slice, Navi, Harness, Capital One, Postman, Nutanix, InMobi, CRED, Uber, Goldman Sachs, Wayfair and Meesho. Every run it reads their careers sites for India, plus Unstop and HackerEarth for their hiring challenges. When a new software engineering role that a 2027 graduate can apply to appears, it sends a Telegram message with the link. Telegram gets nothing else, apart from a warning if a site can't be read for an hour. See [Focus](#focus) for the rules and how to go back to all 95 companies.
+**Now watching 25 companies.** Google since 18 Dec 2026; Apple, Adobe, Atlassian, Stripe and Databricks since 19 Dec 2026. Since 24 Dec 2026, also 17 companies that pay fresher SDEs in India about ₹2L a month in base salary: Rippling, Glean, LinkedIn, Meta, Sprinklr, slice, Navi, Harness, Capital One, Postman, Nutanix, InMobi, CRED, Uber, Goldman Sachs, Wayfair and Meesho. Eternal and Walmart Global Tech joined the same day. Every run it reads their careers sites for India, plus Unstop and HackerEarth for their hiring challenges. When a new software engineering role that a 2027 graduate can apply to appears, it sends a Telegram message with the link. Telegram gets nothing else, apart from a warning if a site can't be read for an hour. See [Focus](#focus) for the rules and how to go back to all 95 companies.
 
 It runs on GitHub Actions, so nothing needs to stay on at home. The roles open right now are listed in [OPEN_JOBS.md](OPEN_JOBS.md).
 
@@ -57,18 +57,25 @@ A channel's copy of a role already seen on the company's own site is skipped.
 
 Not covered:
 - **Naukri, Indeed, Foundit, Instahyre, Hirist, Wellfound:** they need a login or captcha, or block scripts.
-- **Eternal (Zomato, Blinkit):** hires only through employee referrals.
 - **Ebullient Securities:** publishes no job list.
 - **Wayfair, on GitHub:** its job board answers GitHub's servers with "429 Too Many Requests" (every run since 18 Dec 2026), and its Avature site has no public list. It's read only when the watcher runs on your own machine. It's marked quiet, so it sends no warnings.
 - **JPMorgan Chase:** its careers server was in an Oracle outage when this was set up. It's configured and starts working when the server is back.
 
 ## How fast
 
-The workflow asks GitHub for a run every 5 minutes, but GitHub decides when scheduled runs actually start. From 18 to 23 Dec 2026 it started one only every 3 to 7 hours (22 runs in 5 days), so an alert can come hours after a posting goes live. For 5-minute checks, trigger the workflow from an outside scheduler such as cron-job.org, or run it on an always-on machine (below).
+The workflow asks GitHub for a run every 5 minutes, but GitHub decides when scheduled runs actually start. From 18 to 23 Dec 2026 it started one only every 3 to 7 hours (22 runs in 5 days), so an alert can come hours after a posting goes live.
+
+**Laptop timer (since 24 Dec 2026).** While the laptop is on, a Windows Task Scheduler task asks GitHub to run the workflow every 5 minutes, through the GitHub CLI (`gh`) signed in on the laptop. The check itself still runs on GitHub, with the Telegram secrets stored there and the one saved state, so the laptop holds no token and the two can't send the same alert twice. When the laptop is off or asleep, at night for example, GitHub's own schedule carries on. Details in [laptop_timer.py](laptop_timer.py):
+
+- `python laptop_timer.py install` copies the script to `%LOCALAPPDATA%\sde-job-alerts` and adds the task "SDE job alerts (every 5 min)". It runs with `pythonw`, so no window opens. It doesn't wake the laptop. Run it again after changing the script.
+- `python laptop_timer.py status` shows the task's last and next run and the end of its log, `%LOCALAPPDATA%\sde-job-alerts\timer.log`.
+- `python laptop_timer.py uninstall` removes the task.
+
+A tick is skipped while a run is already queued or running. Another way to get 5-minute checks around the clock is an outside scheduler such as cron-job.org sending the same workflow dispatch.
 
 LinkedIn often refuses scripted requests. If GitHub's servers get refused for good, LinkedIn simply stays quiet, and the company sites still cover those companies.
 
-For faster checks, run the watcher on any always-on machine. Use a loop such as `while true; do python3 watch.py; sleep 120; done` with the two `TELEGRAM_*` variables set. Then turn off the GitHub workflow so the two don't alert twice.
+To run the watcher itself on another always-on machine, use a loop such as `while true; do python3 watch.py; sleep 120; done` with the two `TELEGRAM_*` variables set, and turn off the GitHub workflow so the two don't alert twice. Wayfair can be read only that way.
 
 ## Files
 
@@ -82,12 +89,13 @@ For faster checks, run the watcher on any always-on machine. Use a loop such as 
 | [channels.py](channels.py) | LinkedIn, Unstop, HackerEarth. |
 | [telegram.py](telegram.py) | Sends messages. |
 | [setup_telegram.py](setup_telegram.py) | One-time Telegram setup. |
+| [laptop_timer.py](laptop_timer.py) | The laptop's 5-minute timer that asks GitHub for a run. |
 | `state/state.json` | What has been seen and sent. The workflow commits it after each run that changed something. |
 | [OPEN_JOBS.md](OPEN_JOBS.md) | Matching roles open now, newest first. |
 
 ## Focus
 
-The `focus` block at the top of companies.json narrows the watcher. It now holds 23 companies: Google, Apple, Adobe, Atlassian, Stripe and Databricks, and since 24 Dec 2026 seventeen that pay fresher SDEs in India about ₹2L a month in base salary (Rippling, Glean, LinkedIn, Meta, Sprinklr, slice, Navi, Harness, Capital One, Postman, Nutanix, InMobi, CRED, Uber, Goldman Sachs, Wayfair, Meesho). Eternal and Walmart were left out at the user's request.
+The `focus` block at the top of companies.json narrows the watcher. It now holds 25 companies: Google, Apple, Adobe, Atlassian, Stripe and Databricks; since 24 Dec 2026, seventeen that pay fresher SDEs in India about ₹2L a month in base salary (Rippling, Glean, LinkedIn, Meta, Sprinklr, slice, Navi, Harness, Capital One, Postman, Nutanix, InMobi, CRED, Uber, Goldman Sachs, Wayfair, Meesho); and, added later that day, Eternal and Walmart Global Tech.
 
 - **Sources read:** only those named in `sources`: these companies' own careers sites, Unstop and HackerEarth. The two channels look only for these companies. The LinkedIn search channel is left out: every one of them posts on its own site, and LinkedIn's copies carry no level or qualifications, so senior roles would slip through.
 - **How each site is read:**
@@ -111,6 +119,8 @@ The `focus` block at the top of companies.json narrows the watcher. It now holds
   | Nutanix | its XML feed of every job | job description (in the feed) |
   | Wayfair | its job board, India | job description (in the list) |
   | Goldman Sachs | higher.gs.com, India, newest 50 | job description (in the list). Its campus roles count as entry-level |
+  | Walmart Global Tech | Workday, India, newest 60 | job description. Its freshers mostly come through hiring challenges (Sparkathon, CodeHers), which the Unstop and HackerEarth checks look for |
+  | Eternal | its LinkedIn pages: Eternal, Zomato, Blinkit, District, Grofers, India. eternal.com/careers lists no jobs and links only to LinkedIn | the job's guest page, as for LinkedIn. The brand that posted it is shown in the alert. None of these pages had a job open on 24 Dec 2026 |
 
 - **Title:** must match `titles`: Software Engineer, software developer, Software Development Engineer, SWE/SDE, Member of Technical Staff (MTS/AMTS), Site Reliability Engineer, Applications Engineer, ML engineer, University Graduate/new grad, or (since 24 Dec 2026) backend, frontend, full-stack, Android, iOS or mobile engineer/developer. That leaves out Data Engineer, Web Solutions Engineer, data-center roles and the like. Senior titles, including "Software Engineer II", stay out as before. Hiring challenges don't need a matching title.
 - **Experience:** with `max_years: 0`, a role whose requirements ask for any years of experience is dropped. The exception is a title that names it a University Graduate, new-grad or 2027 Graduate role. Raise `max_years` to 1 to also get roles asking for a year. A description that can't be fetched is tried again in the next run.

@@ -1,6 +1,23 @@
 {
  "beat": "2026-12-24",
  "jobs": {
+  "Adobe|workday#R174197": {
+   "c": "Adobe",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bangalore",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-17",
+   "src": "Adobe|workday",
+   "st": "skip",
+   "t": "Full Stack Engineer",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://adobe.wd5.myworkdayjobs.com/en-US/external_experienced/job/Bangalore/Full-Stack-Engineer_R174197"
+  },
   "Apple|custom#200690088-1052": {
    "c": "Apple",
    "fs": "2026-12-21T15:10:12Z",
@@ -17,6 +34,23 @@
     "asks 4+ yrs"
    ],
    "u": "https://jobs.apple.com/en-in/details/200690088/software-development-engineer-test"
+  },
+  "Apple|custom#200692400-1052": {
+   "c": "Apple",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Hyderabad, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-24",
+   "src": "Apple|custom",
+   "st": "skip",
+   "t": "Software Engineer — Search & Indexing Platform, Apple Ads",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://jobs.apple.com/en-in/details/200692400/software-engineer-search-indexing-platform-apple-ads"
   },
   "Apple|custom#200698736-1052": {
    "c": "Apple",
@@ -35,6 +69,23 @@
    ],
    "u": "https://jobs.apple.com/en-in/details/200698736/machine-learning-engineer-apple-ads"
   },
+  "Apple|custom#200698980-1052": {
+   "c": "Apple",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Hyderabad, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-15",
+   "src": "Apple|custom",
+   "st": "skip",
+   "t": "Java Full Stack Developer - AiDP",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://jobs.apple.com/en-in/details/200698980/java-full-stack-developer-aidp"
+  },
   "Apple|custom#200699236-1052": {
    "c": "Apple",
    "fs": "2026-12-18T18:58:52Z",
@@ -52,6 +103,23 @@
    ],
    "u": "https://jobs.apple.com/en-in/details/200699236/ai-ml-engineer"
   },
+  "Apple|custom#200699506-1052": {
+   "c": "Apple",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Hyderabad, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-16",
+   "src": "Apple|custom",
+   "st": "skip",
+   "t": "Frontend Engineer, BPR",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://jobs.apple.com/en-in/details/200699506/frontend-engineer-bpr"
+  },
   "Apple|custom#200699728-0321": {
    "c": "Apple",
    "fs": "2026-12-18T18:58:52Z",
@@ -68,6 +136,23 @@
     "asks 3+ yrs"
    ],
    "u": "https://jobs.apple.com/en-in/details/200699728/ml-system-software-engineer"
+  },
+  "Apple|custom#200700703-1052": {
+   "c": "Apple",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Hyderabad, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-17",
+   "src": "Apple|custom",
+   "st": "skip",
+   "t": "Fullstack Engineer - Enterprise Business Apps",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://jobs.apple.com/en-in/details/200700703/fullstack-engineer-enterprise-business-apps"
   },
   "Apple|custom#200701643-1052": {
    "c": "Apple",
@@ -121,6 +206,176 @@
    ],
    "u": "https://databricks.com/company/careers/open-positions/job?gh_jid=8829029002"
   },
+  "Glean|greenhouse#4006731005": {
+   "c": "Glean",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bangalore, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2022-04-08",
+   "src": "Glean|greenhouse",
+   "st": "skip",
+   "t": "Software Engineer, Backend",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://job-boards.greenhouse.io/gleanwork/jobs/4006731005"
+  },
+  "Glean|greenhouse#4012745005": {
+   "c": "Glean",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bangalore, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2022-06-29",
+   "src": "Glean|greenhouse",
+   "st": "skip",
+   "t": "Software Engineer, Machine Learning",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://job-boards.greenhouse.io/gleanwork/jobs/4012745005"
+  },
+  "Goldman Sachs|custom#179357_GS_MID_CAREER": {
+   "c": "Goldman Sachs",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bengaluru, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-22",
+   "src": "Goldman Sachs|custom",
+   "st": "skip",
+   "t": "The Core Engineering - Associate-Software Engineering",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://higher.gs.com/roles/179357"
+  },
+  "Goldman Sachs|custom#186503_GS_MID_CAREER": {
+   "c": "Goldman Sachs",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Hyderabad, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-23",
+   "src": "Goldman Sachs|custom",
+   "st": "skip",
+   "t": "Asset & Wealth Management-AM Mosaic Technology-Hyderabad-Associate-Software Engineering",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://higher.gs.com/roles/186503"
+  },
+  "Goldman Sachs|custom#188637_GS_EARLY_CAREER": {
+   "c": "Goldman Sachs",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Hyderabad, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-23",
+   "src": "Goldman Sachs|custom",
+   "st": "skip",
+   "t": "The Core Engineering-L2-Hyderabad-Associate-Software Engineering",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://higher.gs.com/roles/188637"
+  },
+  "Goldman Sachs|custom#188638_GS_EARLY_CAREER": {
+   "c": "Goldman Sachs",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Hyderabad, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-22",
+   "src": "Goldman Sachs|custom",
+   "st": "skip",
+   "t": "The Core Engineering-L2-Hyderabad-Analyst-Software Engineering",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://higher.gs.com/roles/188638"
+  },
+  "Goldman Sachs|custom#189478_GS_MID_CAREER": {
+   "c": "Goldman Sachs",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bengaluru, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-22",
+   "src": "Goldman Sachs|custom",
+   "st": "skip",
+   "t": "Wealth Management-Bengaluru-Associate-Software Engineering",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://higher.gs.com/roles/189478"
+  },
+  "Goldman Sachs|custom#191245_GS_MID_CAREER": {
+   "c": "Goldman Sachs",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bengaluru, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-24",
+   "src": "Goldman Sachs|custom",
+   "st": "skip",
+   "t": "GBM - Private Dept-Bengaluru-Associate-Software Engineering",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://higher.gs.com/roles/191245"
+  },
+  "Goldman Sachs|custom#191281_GS_MID_CAREER": {
+   "c": "Goldman Sachs",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bengaluru, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-22",
+   "src": "Goldman Sachs|custom",
+   "st": "skip",
+   "t": "The Core Engineering-L2-Bengaluru-Associate-Software Engineering",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://higher.gs.com/roles/191281"
+  },
+  "Goldman Sachs|custom#192019_GS_EARLY_CAREER": {
+   "c": "Goldman Sachs",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bengaluru, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-24",
+   "src": "Goldman Sachs|custom",
+   "st": "skip",
+   "t": "The Core Engineering-L2-Bengaluru-Associate-Software Engineering",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://higher.gs.com/roles/192019"
+  },
   "Google|custom#124929802489471686": {
    "c": "Google",
    "cl": "2026-12-18",
@@ -168,6 +423,91 @@
    "st": "baseline",
    "t": "Cloud Web Application Engineer",
    "u": "https://www.google.com/about/careers/applications/jobs/results/94433747981476550"
+  },
+  "LinkedIn|custom#4503037962": {
+   "c": "LinkedIn",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bengaluru, Karnataka, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-16",
+   "src": "LinkedIn|custom",
+   "st": "skip",
+   "t": "Software Engineer- Full stack (MSFT)",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://www.linkedin.com/jobs/view/4503037962/"
+  },
+  "Meta|custom#1132443246177105": {
+   "c": "Meta",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bangalore, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "",
+   "src": "Meta|custom",
+   "st": "skip",
+   "t": "Full Stack Engineer, WhatsApp",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://www.metacareers.com/profile/job_details/1132443246177105/"
+  },
+  "Meta|custom#1420264290310565": {
+   "c": "Meta",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bangalore, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "",
+   "src": "Meta|custom",
+   "st": "skip",
+   "t": "WhatsApp - Software Engineer - Android",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://www.metacareers.com/profile/job_details/1420264290310565/"
+  },
+  "Postman|workday#JR1000159": {
+   "c": "Postman",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bangalore, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-12-01",
+   "src": "Postman|workday",
+   "st": "skip",
+   "t": "Software Engineer",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://postman.wd108.myworkdayjobs.com/en-US/careers/job/Bangalore-India/Software-Engineer_JR1000159"
+  },
+  "Rippling|rippling#d0ff0be8-1616-4005-9e84-b4690bcc7b68": {
+   "c": "Rippling",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bangalore, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "",
+   "src": "Rippling|rippling",
+   "st": "skip",
+   "t": "Software Engineer - Time & Attendance",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://ats.rippling.com/rippling/jobs/d0ff0be8-1616-4005-9e84-b4690bcc7b68"
   },
   "Stripe|greenhouse#7543868": {
    "c": "Stripe",
@@ -254,6 +594,23 @@
     "asks 7+ yrs"
    ],
    "u": "https://stripe.com/jobs/search?gh_jid=8209970"
+  },
+  "slice|kula#64069": {
+   "c": "slice",
+   "fs": "2026-12-24T07:04:41Z",
+   "k": "full-time",
+   "l": "Bengaluru, Karnataka, India",
+   "ls": "2026-12-24",
+   "lv": "unstated",
+   "open": true,
+   "p": "2026-11-11",
+   "src": "slice|kula",
+   "st": "skip",
+   "t": "SRE 1",
+   "tags": [
+    "no sign it is for new graduates"
+   ],
+   "u": "https://careers.kula.ai/slice/64069"
   }
  },
  "sources": {
@@ -266,8 +623,20 @@
   "Atlassian|atlassian": {
    "init": "2026-12-18T18:58:52Z"
   },
+  "CRED|lever": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "Capital One|workday": {
+   "init": "2026-12-24T07:04:41Z"
+  },
   "Databricks|greenhouse": {
    "init": "2026-12-18T18:58:52Z"
+  },
+  "Glean|greenhouse": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "Goldman Sachs|custom": {
+   "init": "2026-12-24T07:04:41Z"
   },
   "Google|custom": {
    "init": "2026-12-18T11:05:23Z"
@@ -275,11 +644,51 @@
   "HackerEarth|channel": {
    "init": "2026-12-19T23:14:38Z"
   },
+  "Harness|greenhouse": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "InMobi|greenhouse": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "LinkedIn|custom": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "Meesho|lever": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "Meta|custom": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "Navi|turbohire": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "Nutanix|custom": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "Postman|workday": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "Rippling|rippling": {
+   "init": "2026-12-24T07:04:41Z"
+  },
+  "Sprinklr|workday": {
+   "init": "2026-12-24T07:04:41Z"
+  },
   "Stripe|greenhouse": {
    "init": "2026-12-18T18:58:52Z"
   },
+  "Uber|oracle_hcm": {
+   "init": "2026-12-24T07:04:41Z"
+  },
   "Unstop|channel": {
    "init": "2026-12-18T11:05:23Z"
+  },
+  "Wayfair|custom": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-24T07:04:41Z"
+  },
+  "slice|kula": {
+   "init": "2026-12-24T07:04:41Z"
   }
  }
 }

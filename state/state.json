@@ -660,8 +660,6 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Meta|custom": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-24T10:32:05Z",
    "init": "2026-12-24T07:04:41Z"
   },
   "Navi|turbohire": {

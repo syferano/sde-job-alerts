@@ -725,6 +725,8 @@
    "init": "2026-12-24T08:11:03Z"
   },
   "Wayfair|custom": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-26T13:01:54Z",
    "init": "2026-12-24T22:47:03Z"
   },
   "slice|kula": {

@@ -719,6 +719,8 @@
    "init": "2026-12-18T18:58:52Z"
   },
   "Uber|oracle_hcm": {
+   "err": "HTTPError: HTTP Error 503: Service Unavailable",
+   "fail_since": "2026-12-26T09:06:54Z",
    "init": "2026-12-24T07:04:41Z"
   },
   "Unstop|channel": {

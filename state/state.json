@@ -650,7 +650,7 @@
  },
  "sources": {
   "Adobe|workday": {
-   "err": "HTTPError: HTTP Error 503: Service Unavailable",
+   "err": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
    "fail_since": "2026-12-26T07:07:06Z",
    "init": "2026-12-18T18:58:52Z"
   },
@@ -712,7 +712,7 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Sprinklr|workday": {
-   "err": "HTTPError: HTTP Error 503: Service Unavailable",
+   "err": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
    "fail_since": "2026-12-26T07:07:06Z",
    "init": "2026-12-24T07:04:41Z"
   },

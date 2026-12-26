@@ -728,8 +728,6 @@
    "init": "2026-12-18T11:05:23Z"
   },
   "Walmart Global Tech|workday": {
-   "err": "HTTPError: HTTP Error 502: Bad Gateway",
-   "fail_since": "2026-12-26T08:31:53Z",
    "init": "2026-12-24T08:11:03Z"
   },
   "Wayfair|custom": {

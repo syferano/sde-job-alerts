@@ -725,11 +725,11 @@
    "init": "2026-12-24T08:11:03Z"
   },
   "Wayfair|custom": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-26T17:17:09Z",
    "init": "2026-12-24T22:47:03Z"
   },
   "slice|kula": {
-   "err": "HTTPError: HTTP Error 504: Gateway Time-out",
-   "fail_since": "2026-12-26T17:12:02Z",
    "init": "2026-12-24T07:04:41Z"
   }
  }

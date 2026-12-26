@@ -650,9 +650,6 @@
  },
  "sources": {
   "Adobe|workday": {
-   "err": "SiteDown: the site shows its \"Workday is currently unavailable.\" page: maintenance or an outage on its side",
-   "fail_alerted": true,
-   "fail_since": "2026-12-26T07:07:06Z",
    "init": "2026-12-18T18:58:52Z"
   },
   "Apple|custom": {

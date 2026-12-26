@@ -31,6 +31,10 @@ import telegram  # noqa: E402
 IST = timezone(timedelta(hours=5, minutes=30))
 DEADLINE_S = 330            # stop waiting for slow boards after 5.5 minutes
 FAIL_ALERT_AFTER = timedelta(hours=1)
+# A site showing its own maintenance or "unavailable" page (sources.SiteDown) is down on its side,
+# often for routine maintenance: Workday's sites go down every Saturday, usually for up to 3 hours.
+# Warn about that only when it lasts this long.
+DOWN_ALERT_AFTER = timedelta(hours=12)
 DESCRIBE_MAX = 40           # descriptions read per run, for new matches only
 INDIVIDUAL_MAX = 8          # above this many new matches in one run, send a digest instead
 FORGET_AFTER_DAYS = 45      # drop closed or long-unseen jobs from state
@@ -235,9 +239,17 @@ def main():
                 info["fail_since"] = stamp
             info["err"] = err
             since = datetime.strptime(info["fail_since"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-            if now - since >= FAIL_ALERT_AFTER and not info.get("fail_alerted") and not s.get("quiet") and (live or args.dry_run):
+            down = err.startswith("SiteDown: ")
+            if now - since >= (DOWN_ALERT_AFTER if down else FAIL_ALERT_AFTER) and not info.get("fail_alerted") \
+                    and not s.get("quiet") and (live or args.dry_run):
                 info["fail_alerted"] = True
-                health_notes.append(f"⚠️ Can't read <b>{html.escape(s['company'])}</b> ({s['type']}) for over an hour: {html.escape(err)}")
+                name = html.escape(s["company"])
+                if down:
+                    health_notes.append(f"⚠️ <b>{name}</b>'s careers site has been down for over "
+                                        f"{DOWN_ALERT_AFTER.total_seconds() / 3600:g} hours: "
+                                        f"{html.escape(err[len('SiteDown: '):])}. The watcher keeps trying every run.")
+                else:
+                    health_notes.append(f"⚠️ Can't read <b>{name}</b> ({s['type']}) for over an hour: {html.escape(err)}")
             continue
         if info.get("fail_alerted"):
             health_notes.append(f"✅ <b>{html.escape(s['company'])}</b> can be read again")

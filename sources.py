@@ -36,7 +36,12 @@ def http(url, body=None, headers=None, raw=False, method=None, retries=1, opener
         try:
             with open_(req, timeout=TIMEOUT) as r:
                 b = r.read()
-                return b.decode("utf-8", "replace") if raw else json.loads(b)
+                if raw:
+                    return b.decode("utf-8", "replace")
+                try:
+                    return json.loads(b)
+                except ValueError:
+                    raise not_json(r.geturl(), b) from None
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(3 * (attempt + 1))
@@ -47,6 +52,28 @@ def http(url, body=None, headers=None, raw=False, method=None, retries=1, opener
                 time.sleep(3)
                 continue
             raise
+
+
+class SiteDown(ValueError):
+    """The site answered with its own maintenance or "currently unavailable" page: it's down on
+    its side, not changed. Workday's sites do this every Saturday for its weekly maintenance
+    (from about 2 AM US Eastern, 12:30 PM IST, usually up to 3 hours), so watch.py waits longer
+    before warning about these."""
+
+
+DOWN_TITLE = re.compile(r"currently unavailable|temporarily unavailable|maintenance|service interruption", re.I)
+
+
+def not_json(url, body):
+    """The error for an answer that should have been JSON and wasn't."""
+    text = body[:5000].decode("utf-8", "replace")
+    m = re.search(r"<title[^>]*>(.*?)</title>", text, re.S | re.I)
+    title = re.sub(r"\s+", " ", html.unescape(m.group(1))).strip() if m else ""
+    if "maintenance" in url.lower() or DOWN_TITLE.search(title):
+        return SiteDown(f"the site shows its \"{title or 'unavailable'}\" page: maintenance or an outage on its side")
+    kind = "an HTML page" if "<html" in text.lower() else ("an empty answer" if not text.strip() else "something that isn't JSON")
+    return ValueError(f"expected JSON, got {kind}" + (f" titled \"{title}\"" if title else "")
+                      + f" from {urllib.parse.urlsplit(url).netloc}")
 
 
 def ms_date(ms):

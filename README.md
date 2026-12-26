@@ -34,7 +34,7 @@ Each alert says whether the role is entry-level, an internship, a hiring challen
 Up to 8 new roles in a run arrive as separate messages. More than that arrive as one digest.
 
 The only other messages, both silent:
-- **Unreadable board:** a board that can't be read for an hour gets one warning, so silence never means the watcher is broken.
+- **Unreadable board:** a board that can't be read for an hour gets one warning, so silence never means the watcher is broken. The exception is a site showing its own maintenance or "currently unavailable" page, which is down on its side and comes back by itself. That gets a warning only after 12 hours. Workday's sites (Adobe, Sprinklr and others) do this every Saturday for weekly maintenance, from about 2 AM US Eastern (12:30 PM IST), usually for up to 3 hours. On 26 Dec 2026 Adobe and Sprinklr were down from 12:37 PM IST.
 - **Readable again:** when that board works again, you get a note.
 
 There is no daily check-in message.
@@ -58,7 +58,7 @@ A channel's copy of a role already seen on the company's own site is skipped.
 Not covered:
 - **Naukri, Indeed, Foundit, Instahyre, Hirist, Wellfound:** they need a login or captcha, or block scripts.
 - **Ebullient Securities:** publishes no job list.
-- **Wayfair, on GitHub:** its job board answers GitHub's servers with "429 Too Many Requests" (every run since 18 Dec 2026), and its Avature site has no public list. It's read only when the watcher runs on your own machine. It's marked quiet, so it sends no warnings.
+- **Wayfair, partly:** its job board answers most requests from GitHub's servers with "429 Too Many Requests", and its Avature site has no public list. Some reads get through: it was refused every run from 18 to 24 Dec 2026, then read at least six times between 24 Dec 22:47 and 26 Dec 07:17 UTC. A new Wayfair role is sent at the next read that gets through, so it can be hours late. It's marked quiet, so the refusals send no warnings.
 - **JPMorgan Chase:** its careers server was in an Oracle outage when this was set up. It's configured and starts working when the server is back.
 
 ## How fast
@@ -75,7 +75,7 @@ A tick is skipped while a run is already queued or running. Another way to get 5
 
 LinkedIn often refuses scripted requests. If GitHub's servers get refused for good, LinkedIn simply stays quiet, and the company sites still cover those companies.
 
-To run the watcher itself on another always-on machine, use a loop such as `while true; do python3 watch.py; sleep 120; done` with the two `TELEGRAM_*` variables set, and turn off the GitHub workflow so the two don't alert twice. Wayfair can be read only that way.
+To run the watcher itself on another always-on machine, use a loop such as `while true; do python3 watch.py; sleep 120; done` with the two `TELEGRAM_*` variables set, and turn off the GitHub workflow so the two don't alert twice. Wayfair is read more reliably that way.
 
 ## Files
 

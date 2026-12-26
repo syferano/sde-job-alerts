@@ -650,6 +650,8 @@
  },
  "sources": {
   "Adobe|workday": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-26T12:37:10Z",
    "init": "2026-12-18T18:58:52Z"
   },
   "Apple|custom": {

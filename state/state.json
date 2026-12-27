@@ -730,6 +730,8 @@
    "init": "2026-12-24T22:47:03Z"
   },
   "slice|kula": {
+   "err": "HTTPError: HTTP Error 502: Bad Gateway",
+   "fail_since": "2026-12-27T17:56:52Z",
    "init": "2026-12-24T07:04:41Z"
   }
  }

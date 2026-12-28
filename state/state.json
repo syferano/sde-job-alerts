@@ -740,8 +740,6 @@
    "init": "2026-12-18T11:05:23Z"
   },
   "Walmart Global Tech|workday": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-28T17:01:56Z",
    "init": "2026-12-24T08:11:03Z"
   },
   "Wayfair|custom": {

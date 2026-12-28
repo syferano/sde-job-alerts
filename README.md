@@ -1,6 +1,6 @@
 # SDE job alerts
 
-**Now watching 25 companies.** Google since 18 Dec 2026; Apple, Adobe, Atlassian, Stripe and Databricks since 19 Dec 2026. Since 24 Dec 2026, also 17 companies that pay fresher SDEs in India about ₹2L a month in base salary: Rippling, Glean, LinkedIn, Meta, Sprinklr, slice, Navi, Harness, Capital One, Postman, Nutanix, InMobi, CRED, Uber, Goldman Sachs, Wayfair and Meesho. Eternal and Walmart Global Tech joined the same day. Every run it reads their careers sites for India, plus Unstop and HackerEarth for their hiring challenges. When a new software engineering role that a 2027 graduate can apply to appears, it sends a Telegram message with the link. Telegram gets nothing else, apart from a warning if a site can't be read for an hour. See [Focus](#focus) for the rules and how to go back to all 95 companies.
+**Now watching 25 companies.** Google since 18 Dec 2026; Apple, Adobe, Atlassian, Stripe and Databricks since 19 Dec 2026. Since 24 Dec 2026, also 17 companies that pay fresher SDEs in India about ₹2L a month in base salary: Rippling, Glean, LinkedIn, Meta, Sprinklr, slice, Navi, Harness, Capital One, Postman, Nutanix, InMobi, CRED, Uber, Goldman Sachs, Wayfair and Meesho. Eternal and Walmart Global Tech joined the same day. Every run it reads their careers sites for India, plus Unstop and HackerEarth for their hiring challenges. When a new full-time software engineering role for 2027 or 2028 graduates appears, it sends a Telegram message with the link (2028 added on 28 Dec 2026; internships stay out). Telegram gets nothing else, apart from a warning if a site can't be read for an hour and a one-off note when the rules change. See [Focus](#focus) for the rules and how to go back to all 95 companies.
 
 It runs on GitHub Actions, so nothing needs to stay on at home. The roles open right now are listed in [OPEN_JOBS.md](OPEN_JOBS.md).
 
@@ -26,10 +26,10 @@ While the focus block is in companies.json, its rules come first; see [Focus](#f
 - **Not another field.** The title isn't sales, support, solutions, research scientist, product or program management, design, HR or finance, or analog or VLSI hardware.
 - **In India.** The location is in India, or the board is already limited to India.
 - **Not senior.** The title doesn't say Senior, Staff, Principal, Lead, Manager, Architect, II/III, SDE-3 or a level above 1, LMTS/SMTS, or "N+ years".
-- **No other graduating year.** The title doesn't name another graduation year (2025, 2026, 2028) or a summer internship.
+- **No other graduating year.** The title names no graduating year other than 2027 or 2028 (`GRAD_YEARS` in relevance.py; before 28 Dec 2026 only 2027), and isn't a summer internship.
 - **Few years asked.** For a new match whose description can be read, the description doesn't ask for 3 or more years of experience, unless the title marks the role as entry-level.
 
-Each alert says whether the role is entry-level, an internship, a hiring challenge, or of unstated level. It also shows what the description asks for where it says so: years of experience, a CGPA cut-off, or named colleges.
+Each alert says whether the role is entry-level, an internship, a hiring challenge, or of unstated level. It also shows what the description asks for where it says so: the graduating years it names (for example "for 2027 graduates"), years of experience, a CGPA cut-off, or named colleges.
 
 Up to 8 new roles in a run arrive as separate messages. More than that arrive as one digest.
 
@@ -37,7 +37,7 @@ The only other messages, both silent:
 - **Unreadable board:** a board that can't be read for an hour gets one warning, so silence never means the watcher is broken. The exception is a site showing its own maintenance or "currently unavailable" page, which is down on its side and comes back by itself. That gets a warning only after 12 hours. Workday's sites (Adobe, Sprinklr and others) do this every Saturday for weekly maintenance, from about 2 AM US Eastern (12:30 PM IST), usually for up to 3 hours. On 26 Dec 2026 Adobe and Sprinklr were down from 12:37 PM IST.
 - **Readable again:** when that board works again, you get a note.
 
-There is no daily check-in message.
+There is no daily check-in message. When the rules change, a one-off note can say so (`notice`, see [Focus](#focus)).
 
 ## Where it looks
 
@@ -123,15 +123,18 @@ The `focus` block at the top of companies.json narrows the watcher. It now holds
   | Eternal | its LinkedIn pages: Eternal, Zomato, Blinkit, District, Grofers, India. eternal.com/careers lists no jobs and links only to LinkedIn | the job's guest page, as for LinkedIn. The brand that posted it is shown in the alert. None of these pages had a job open on 24 Dec 2026 |
 
 - **Title:** must match `titles`: Software Engineer, software developer, Software Development Engineer, SWE/SDE, Member of Technical Staff (MTS/AMTS), Site Reliability Engineer, Applications Engineer, ML engineer, University Graduate/new grad, or (since 24 Dec 2026) backend, frontend, full-stack, Android, iOS or mobile engineer/developer. That leaves out Data Engineer, Web Solutions Engineer, data-center roles and the like. Senior titles, including "Software Engineer II", stay out as before. Hiring challenges don't need a matching title.
-- **Experience:** with `max_years: 0`, a role whose requirements ask for any years of experience is dropped. The exception is a title that names it a University Graduate, new-grad or 2027 Graduate role. Raise `max_years` to 1 to also get roles asking for a year. A description that can't be fetched is tried again in the next run.
-- **Graduating year:** titles naming another year (2025, 2026, 2028) are dropped, as before.
-- **New graduates only (`new_grad_only`, since 23 Dec 2026):** a role is sent only with a positive sign it is for new graduates. That can be an entry-level title (new grad, graduate, university, early career, junior, SDE-1, Engineer I …), Google's own Early level, or new-grad wording in the description (new grad, recent graduate, fresher, entry-level, 0–1 years, class of 2027 …). "No years mentioned" is no longer enough. With `grad_year: 2027`, a description that names graduating years without 2027 drops the role. Internships are left out unless the title also says full-time, FTE or PPO; hiring challenges are still sent. A match is never sent unchecked: if its description can't be fetched, it is retried in the next run.
+- **Experience:** with `max_years: 0`, a role whose requirements ask for any years of experience is dropped. The exception is a title that names it a University Graduate, new-grad, or 2027 or 2028 Graduate role. Raise `max_years` to 1 to also get roles asking for a year. A description that can't be fetched is tried again in the next run.
+- **Graduating years (`grad_years`: 2027 and 2028 since 28 Dec 2026, 2027 only before):** a title that names only other years is dropped, and so is a role whose description names graduating years, none of them listed. When a kept role's description names graduating years, the alert shows them, for example "for 2027 graduates". A role for 2027 graduates may want the degree finished by a set date, so check that cutoff before applying.
+- **New graduates only (`new_grad_only`, since 23 Dec 2026):** a role is sent only with a positive sign it is for new graduates. That can be an entry-level title (new grad, graduate, university, early career, junior, SDE-1, Engineer I …), Google's own Early level, or new-grad wording in the description (new grad, recent graduate, fresher, entry-level, 0–1 years, class of 2027 …). "No years mentioned" is no longer enough. Internships are left out unless the title also says full-time, FTE or PPO; hiring challenges are still sent. A match is never sent unchecked: if its description can't be fetched, it is retried in the next run.
 - **Links:** each alert links to the job's own page. Greenhouse's company links (Stripe's `stripe.com/jobs/search?gh_jid=…`, Databricks' `…/open-positions/job?gh_jid=…`) only redirect to the job while it's open, so the watcher follows that redirect once and sends the page it lands on (`stripe.com/careers/listing/<title>/<id>`). A closed job's page can't be shown, so apply soon after an alert.
 - **First read:** with `send_first_read: true`, a board newly added to the focus sends the matching roles it already has open (after the experience check), instead of recording them silently.
+- **Notice:** `notice` is a one-off Telegram message, sent once by the next run, before its alerts. The state keeps its checksum, so new text is sent once more. Used on 28 Dec 2026 to say the alerts now cover 2027 or 2028 graduates.
 
 On 18 Dec 2026 Google had 28 Early-level openings in India. One was a software role, Software Engineer, Security/Privacy, and it asks for 1 year of experience, so nothing matched. On 19 Dec 2026 the five new companies had 9 India roles with matching titles. Eight ask for 3 to 8 years and were dropped. One was sent: Stripe's Software Engineer, New Grad (Bangalore).
 
 On 24 Dec 2026, with the 17 new companies, 20 India roles had matching titles and none were for new graduates: each asked for experience (Goldman Sachs' Analyst role 1.5 to 2.5 years, LinkedIn's and Postman's 2+, Rippling's 3+, Glean's 6+, Meta's 8+ …) or said nothing about new graduates. So nothing was sent; the next new-grad posting at any of the 23 will be.
+
+On 28 Dec 2026, when 2028 graduates were added, no open India role at the 25 companies newly qualified. The roles with matching titles all ask for experience or say nothing about new graduates, so the first run sent only the notice. Wayfair couldn't be read that day (429).
 
 **Go back to all companies:** delete the `focus` block. Boards outside the focus lose their saved state while it's on, so their first read afterwards is a silent baseline, not a flood of old roles.
 

@@ -1,6 +1,7 @@
 """Job watcher: reads every board in companies.json, finds new fresher SDE roles in India
 and sends each one to Telegram. A "focus" block in companies.json narrows it to some
-companies, a title pattern and a cap on the years of experience asked.
+companies, a title pattern, a cap on the years of experience asked and the graduating
+years wanted.
 
 Run by GitHub Actions every 5 minutes (see .github/workflows/watch.yml). State lives in
 state/state.json, committed back to the repo after each run, so a job is alerted once.
@@ -83,9 +84,10 @@ def make_match(focus):
     level guessed from the title."""
     titles = re.compile(focus["titles"], re.I) if focus.get("titles") else None
     full_time = focus.get("new_grad_only")   # internships out, unless they lead to the full-time job
+    years = focus.get("grad_years") or relevance.GRAD_YEARS
 
     def match(s, j):
-        c = relevance.classify(j["title"], j.get("location", ""), s.get("india_only"), s.get("relaxed"))
+        c = relevance.classify(j["title"], j.get("location", ""), s.get("india_only"), s.get("relaxed"), years)
         if not c:
             return None
         if titles and c["kind"] != "challenge" and not titles.search(j["title"]):
@@ -177,7 +179,7 @@ def main():
     match = make_match(focus)
     max_years = focus.get("max_years")
     send_first = bool(focus.get("send_first_read"))   # a new board's open matches are sent, not baselined
-    rules = {"new_grad_only": bool(focus.get("new_grad_only")), "grad_year": focus.get("grad_year")}
+    rules = {"new_grad_only": bool(focus.get("new_grad_only")), "years": focus.get("grad_years")}
     label = focus.get("label") or "fresher SDE roles in India"
     now = datetime.now(timezone.utc)
     today = now.astimezone(IST).strftime("%Y-%m-%d")
@@ -327,6 +329,16 @@ def main():
     mark_sent = live or args.dry_run
     if not live and not args.dry_run:
         print("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set: printing alerts; they stay unsent until Telegram is set up.")
+
+    # A one-off message set in the focus block ("notice"), e.g. to say what alerts cover after the
+    # rules change. Sent once, before this run's alerts; the state keeps its checksum.
+    notice = focus.get("notice")
+    if notice and mark_sent and state.get("notice") != zlib.crc32(notice.encode()):
+        try:
+            send(notice)
+            state["notice"] = zlib.crc32(notice.encode())
+        except Exception as e:  # tried again next run
+            print(f"Notice failed: {type(e).__name__}: {e}")
 
     try:
         if len(pending) <= INDIVIDUAL_MAX:

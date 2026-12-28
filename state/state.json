@@ -748,8 +748,6 @@
    "init": "2026-12-24T22:47:03Z"
   },
   "slice|kula": {
-   "err": "TimeoutError: The read operation timed out",
-   "fail_since": "2026-12-28T18:22:14Z",
    "init": "2026-12-24T07:04:41Z"
   }
  }

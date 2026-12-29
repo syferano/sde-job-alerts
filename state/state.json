@@ -695,8 +695,6 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Google|custom": {
-   "err": "ValueError: no job list in the page data",
-   "fail_since": "2026-12-29T17:36:54Z",
    "init": "2026-12-18T11:05:23Z"
   },
   "HackerEarth|channel": {

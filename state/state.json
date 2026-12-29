@@ -668,8 +668,6 @@
  "notice": 38811470,
  "sources": {
   "Adobe|workday": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-29T20:21:53Z",
    "init": "2026-12-18T18:58:52Z"
   },
   "Apple|custom": {
@@ -730,6 +728,8 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Sprinklr|workday": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-29T20:42:09Z",
    "init": "2026-12-24T07:04:41Z"
   },
   "Stripe|greenhouse": {

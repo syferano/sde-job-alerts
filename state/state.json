@@ -671,8 +671,6 @@
    "init": "2026-12-18T18:58:52Z"
   },
   "Apple|custom": {
-   "err": "TimeoutError: The read operation timed out",
-   "fail_since": "2026-12-29T15:26:54Z",
    "init": "2026-12-18T18:58:52Z"
   },
   "Atlassian|atlassian": {
@@ -745,8 +743,6 @@
    "init": "2026-12-24T08:11:03Z"
   },
   "Wayfair|custom": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-29T15:01:56Z",
    "init": "2026-12-24T22:47:03Z"
   },
   "slice|kula": {

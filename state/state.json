@@ -683,12 +683,16 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Databricks|greenhouse": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-29T06:57:08Z",
    "init": "2026-12-18T18:58:52Z"
   },
   "Eternal|custom": {
    "init": "2026-12-24T08:11:03Z"
   },
   "Glean|greenhouse": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-29T06:57:08Z",
    "init": "2026-12-24T07:04:41Z"
   },
   "Goldman Sachs|custom": {
@@ -701,9 +705,13 @@
    "init": "2026-12-19T23:14:38Z"
   },
   "Harness|greenhouse": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-29T06:57:08Z",
    "init": "2026-12-24T07:04:41Z"
   },
   "InMobi|greenhouse": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-29T06:57:08Z",
    "init": "2026-12-24T07:04:41Z"
   },
   "LinkedIn|custom": {
@@ -731,6 +739,8 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Stripe|greenhouse": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-29T06:57:08Z",
    "init": "2026-12-18T18:58:52Z"
   },
   "Uber|oracle_hcm": {

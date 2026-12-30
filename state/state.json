@@ -730,8 +730,6 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Sprinklr|workday": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-30T00:31:53Z",
    "init": "2026-12-24T07:04:41Z"
   },
   "Stripe|greenhouse": {
@@ -750,8 +748,6 @@
    "init": "2026-12-24T22:47:03Z"
   },
   "slice|kula": {
-   "err": "TimeoutError: The read operation timed out",
-   "fail_since": "2026-12-30T00:41:55Z",
    "init": "2026-12-24T07:04:41Z"
   }
  }

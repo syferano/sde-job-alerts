@@ -6,7 +6,7 @@
    "fs": "2026-12-24T07:04:41Z",
    "k": "full-time",
    "l": "Bangalore",
-   "ls": "2026-12-30",
+   "ls": "2026-12-31",
    "lv": "unstated",
    "open": true,
    "p": "2026-12-17",
@@ -669,8 +669,6 @@
  "notice": 38811470,
  "sources": {
   "Adobe|workday": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-30T18:32:12Z",
    "init": "2026-12-18T18:58:52Z"
   },
   "Apple|custom": {
@@ -731,8 +729,6 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Sprinklr|workday": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-30T18:36:55Z",
    "init": "2026-12-24T07:04:41Z"
   },
   "Stripe|greenhouse": {

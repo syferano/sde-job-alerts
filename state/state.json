@@ -730,8 +730,6 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Sprinklr|workday": {
-   "err": "HTTPError: HTTP Error 429: Too Many Requests",
-   "fail_since": "2026-12-30T00:22:03Z",
    "init": "2026-12-24T07:04:41Z"
   },
   "Stripe|greenhouse": {
@@ -750,6 +748,8 @@
    "init": "2026-12-24T22:47:03Z"
   },
   "slice|kula": {
+   "err": "HTTPError: HTTP Error 504: Gateway Time-out",
+   "fail_since": "2026-12-30T00:26:55Z",
    "init": "2026-12-24T07:04:41Z"
   }
  }

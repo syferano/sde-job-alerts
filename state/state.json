@@ -671,6 +671,8 @@
    "init": "2026-12-18T18:58:52Z"
   },
   "Apple|custom": {
+   "err": "TimeoutError: The read operation timed out",
+   "fail_since": "2026-12-30T17:51:53Z",
    "init": "2026-12-18T18:58:52Z"
   },
   "Atlassian|atlassian": {
@@ -695,6 +697,8 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Google|custom": {
+   "err": "ValueError: no job list in the page data",
+   "fail_since": "2026-12-30T17:51:53Z",
    "init": "2026-12-18T11:05:23Z"
   },
   "HackerEarth|channel": {

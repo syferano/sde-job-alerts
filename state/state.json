@@ -730,6 +730,8 @@
    "init": "2026-12-24T07:04:41Z"
   },
   "Sprinklr|workday": {
+   "err": "HTTPError: HTTP Error 429: Too Many Requests",
+   "fail_since": "2026-12-30T00:51:55Z",
    "init": "2026-12-24T07:04:41Z"
   },
   "Stripe|greenhouse": {

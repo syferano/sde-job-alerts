@@ -749,8 +749,6 @@
    "init": "2026-12-24T22:47:03Z"
   },
   "slice|kula": {
-   "err": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
-   "fail_since": "2026-12-31T06:02:12Z",
    "init": "2026-12-24T07:04:41Z"
   }
  }
